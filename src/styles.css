@@ -1,103 +1,545 @@
-:root{font-family:Inter,-apple-system,BlinkMacSystemFont,'Segoe UI','Microsoft YaHei',sans-serif;color:#e0e6e6;background:#171c20;font-synthesis:none}*{box-sizing:border-box}body{margin:0}button,input{font:inherit}button{cursor:pointer;border:1px solid #394348;background:#293236;color:#dde5e5;border-radius:5px;padding:9px 14px}button:hover{background:#374448}button:disabled{opacity:.4;cursor:default}button.active,.primary{background:#8ed6c5;color:#122b26;border-color:#8ed6c5}.muted,small{color:#8e9da4}.app{height:100dvh;display:flex;flex-direction:column;overflow:hidden}header{display:flex;align-items:center;gap:22px;padding:14px 22px;border-bottom:1px solid #30383e;background:#1c2227}.brand{font-weight:800;font-size:21px;white-space:nowrap}.brand span{font-size:11px;letter-spacing:2px;margin-left:7px;color:#9baeb4}.headerTitle{flex:1;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}.readonly{font-size:11px;color:#92bdaf;border:1px solid #406057;border-radius:20px;padding:4px 10px;white-space:nowrap}.toolbar{display:flex;align-items:center;justify-content:space-between;gap:14px;padding:12px 22px;border-bottom:1px solid #30383e}.switch{display:flex;gap:4px}.toolbar button{font-size:13px}.workspace{flex:1;min-height:0;overflow:hidden}.overview{height:100%;display:grid;grid-template-columns:230px minmax(320px,1fr) 245px}.overviewTracks,.overviewPlugins{overflow:auto;background:#1c2327;padding:20px 14px}.sectionLabel{font-size:11px;letter-spacing:1.5px;color:#a1babd;margin-bottom:18px;display:flex;justify-content:space-between}.overviewTracks input{width:100%;padding:9px;background:#171d21;color:#d8e2e2;border:1px solid #354147;border-radius:5px;margin-bottom:14px}.trackName{display:flex;gap:12px;width:100%;background:transparent;border:0;border-left:3px solid;margin:4px 0;border-radius:0;text-align:left;padding:10px 8px;font-size:12px}.trackName span{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}.trackName small{font-size:10px;min-width:16px}.songInfo{overflow:auto;text-align:center;padding:32px 25px 40px;background:radial-gradient(ellipse at 50% 15%,#303d42,#20282d 65%)}.eyebrow{font-size:10px;letter-spacing:3px;color:#9cb4b8;margin-bottom:22px}.artwork{display:block;width:280px;height:220px;object-fit:contain;margin:0 auto 24px;filter:drop-shadow(0 15px 25px #0004);border-radius:4px}.noArtwork{background:#34454b;display:flex;flex-direction:column;align-items:center;justify-content:center;font-size:60px;color:#b4d8ce}.noArtwork small{font-size:12px;margin-top:10px}h1{font-size:28px;letter-spacing:1px;margin:12px 0}.artist{margin:8px 0 22px;color:#acbfc3;font-size:14px}.songStats{display:flex;justify-content:center;gap:40px;margin:24px 0}.songStats b{display:block;font-size:24px;font-weight:500}.songStats small{display:block;margin-top:5px;font-size:10px;letter-spacing:1px}dl{margin:24px auto;max-width:340px;font-size:12px}dl>div{display:flex;justify-content:space-between;gap:20px;padding:9px 0;border-bottom:1px solid #ffffff0b}dt{color:#91a4aa}dd{margin:0;text-align:right}.pluginItem{padding:12px 3px;border-bottom:1px solid #ffffff0b;font-size:13px}.pluginItem small{display:block;font-size:10px;margin-top:6px}.arrangement{height:100%;display:flex;flex-direction:column}.arrangeTools{padding:12px 18px;display:flex;align-items:center;justify-content:space-between;font-size:12px}.arrangeTools label{display:flex;gap:8px;align-items:center}.arrangeTools input{width:90px;accent-color:#91d4c5}.timelineScroll{flex:1;overflow:auto;position:relative}.timeline{min-width:100%}.ruler,.lane{display:flex}.ruler{height:32px;position:sticky;top:0;z-index:5;background:#20292e}.trackHeader{width:200px;flex-shrink:0;position:sticky;left:0;z-index:3;border-radius:0;border:0;border-right:1px solid #4a565d;border-bottom:1px solid #161c20;background:#283238;padding:10px;text-align:left;display:flex;align-items:center;gap:12px;overflow:hidden}.ruler .trackHeader{font-size:11px;z-index:6;padding-left:18px}.lane .trackHeader{border-left:4px solid}.trackHeader strong{font-size:12px;display:block;white-space:nowrap;text-overflow:ellipsis;overflow:hidden}.trackHeader>div{min-width:0}.trackHeader small{display:block;font-size:10px;margin-top:3px}.lane{height:72px}.lane.selected .trackHeader{background:#3b5057}.laneContent{position:relative;flex-shrink:0;border-bottom:1px solid #354148;background-image:linear-gradient(to right,#46545b66 1px,transparent 1px);background-color:#1d262c}.lane:nth-child(odd) .laneContent{background-color:#202b31}.rulerBars{position:relative}.rulerBars span{position:absolute;top:9px;font-size:10px;color:#acbdc1;padding-left:5px;border-left:1px solid #607279}.clip{position:absolute;top:6px;height:60px;min-width:3px;padding:0;border:1px solid #ffffff40;border-radius:3px;overflow:hidden;text-align:left;color:#102527;opacity:.8}.clip span{display:block;background:#ffffff26;font-size:10px;padding:3px 5px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}.clip svg{width:100%;height:35px;display:block;fill:#132f36}.clip.picked{outline:2px solid #fff;outline-offset:1px;opacity:1;z-index:2}.laneEmpty{color:#647880;font-size:11px;position:sticky;left:215px;display:inline-block;margin:26px 15px}.exportBar{display:flex;align-items:center;gap:8px;padding:10px 16px;border-top:1px solid #414b50;font-size:11px}.exportBar>span{flex:1;color:#9bb3b8}.exportBar button{font-size:11px;padding:8px}.mixer{height:300px;max-height:42dvh;border-top:1px solid #53666e;background:#171f23;flex-shrink:0;display:flex;flex-direction:column}.mixerHeading{display:flex;align-items:center;justify-content:space-between;padding:7px 16px;letter-spacing:1px;font-size:11px}.mixerHeading small{margin-left:12px;letter-spacing:0}.mixerHeading button{padding:0 8px;border:0;background:transparent;font-size:20px}.channelScroll{display:flex;flex:1;overflow:auto;padding:0 12px 8px;gap:2px}.channel{width:168px;flex-shrink:0;background:#263137;border:1px solid #35444c;border-bottom:4px solid;overflow:auto;display:flex;flex-direction:column}.channel.selected{background:#35474e}.channelTop{display:flex;gap:10px;align-items:center;border:0;border-radius:0;background:#1e2a30;text-align:left;padding:10px 8px;position:sticky;top:0}.channelTop strong{font-size:11px;overflow-wrap:anywhere}.pluginGroup{padding:0 8px}.pluginGroup h4{font-size:9px;font-weight:500;letter-spacing:1px;color:#8eacb6;margin:10px 0 5px}.pluginGroup>div{background:#40525b;margin:3px 0;padding:5px 7px;border-radius:3px;font-size:11px;overflow-wrap:anywhere}.pluginGroup p{font-size:10px;color:#7c929a;margin:3px 0}.channelExport{font-size:10px;margin:10px 8px}.status{position:fixed;bottom:20px;left:50%;transform:translateX(-50%);z-index:30;background:#c4e5dd;color:#183d33;padding:14px 24px;border-radius:6px;box-shadow:0 6px 30px #0006;max-width:90vw}.busy{position:fixed;top:20px;left:50%;transform:translateX(-50%);background:#8ed6c5;color:#12362a;padding:12px;z-index:40}.landing{height:100dvh;display:grid;place-items:center;background:radial-gradient(ellipse at top,#344b51,#171e23 70%)}.welcome{text-align:center;padding:25px}.welcome p{font-size:13px;color:#a3b7bc;line-height:1.8}.record{font-size:70px;color:#9ad8ca;margin:30px}.welcome .primary{margin:20px}.welcome h1{font-size:26px}
-@media(max-width:820px){header{padding:12px;gap:12px}.brand{font-size:18px}.brand span{display:none}.readonly{display:none}.headerTitle{font-size:13px}.toolbar{padding:9px;gap:6px}.toolbar button{padding:9px;font-size:12px}.desktop{display:none}.overview{grid-template-columns:1fr;overflow:auto}.songInfo{grid-row:1;overflow:visible;padding:26px 18px}.artwork{width:240px;height:190px}.songInfo h1{font-size:25px}.overviewTracks,.overviewPlugins{overflow:visible}.overviewTracks{border-top:1px solid #3a484d}.overviewPlugins{border-top:1px solid #3a484d}.overviewTracks .trackName{min-height:42px}.arrangeTools{padding:10px;font-size:11px}.arrangeTools small{display:none}.trackHeader{width:130px;padding:8px;gap:6px}.trackHeader strong{font-size:11px}.timeline{margin-right:-70px}.exportBar{flex-wrap:wrap;padding:8px}.exportBar>span{flex-basis:100%}.exportBar button{flex:1;white-space:nowrap;padding:10px 5px}.mixer{height:270px;max-height:37dvh}.channel{width:155px}.welcome h1{font-size:21px}.laneEmpty{left:140px}}
-.brand{display:flex;align-items:center;gap:8px;font-size:18px}.brand img{width:30px;height:30px}.brand span{margin-left:2px;letter-spacing:1px;font-size:11px}.channel.selected{outline:2px solid #b6f4db;outline-offset:-2px}.channel.selected .channelTop{color:#b6f4db}
-@media(max-width:820px){.brand{font-size:15px;gap:5px}.brand img{width:26px;height:26px}}
-/* Selected identity: original 01 handwritten lockup, framed without concept number. */
-.logoBrand{position:relative;display:block;width:156px;height:70px;flex-shrink:0;overflow:hidden}
-.logoBrand img{position:absolute;display:block;width:100%;height:auto;left:0;top:0;transform:translateY(-27%)}
-.heroLogo{position:relative;width:min(440px,80vw);aspect-ratio:2/1;overflow:hidden;margin:0 auto 16px}
-.heroLogo img{position:absolute;display:block;width:100%;height:auto;top:0;left:0;transform:translateY(-27%)}
-@media(max-width:820px){.logoBrand{width:115px;height:52px}.logoBrand img{width:100%;height:auto}.heroLogo{width:min(360px,84vw)}}
-.logoBrand img,.heroLogo img{mix-blend-mode:lighten}
-.utilityButtons{display:flex;gap:5px}.utilityButtons button{font-size:11px;padding:7px}.credits{flex-shrink:0;text-align:center;display:flex;justify-content:center;gap:9px;padding:7px 12px;font-size:10px;color:#8ea4b1}.credits a{color:#a9bec9;text-decoration:none}.credits a:hover{text-decoration:underline}.landing .credits{position:absolute;bottom:10px;left:0;right:0}.timingMap{max-width:480px;margin:18px auto;text-align:left;font-size:12px;border:1px solid #3c4e56;border-radius:5px;padding:10px}.timingMap summary{cursor:pointer;color:#aec8d2}.mapLists{display:grid;grid-template-columns:1fr 1fr;gap:15px}.mapLists p{display:flex;gap:10px;flex-wrap:wrap}.mapLists h4{color:#89bed5}.mapLists em{color:#e1bb81;font-size:10px}.mapLane{display:flex;height:26px;background:#1d2c34}.mapLane .trackHeader{font-size:10px}.mapContent{position:relative;flex-shrink:0;border-bottom:1px solid #3a4e59}.mapContent>span{position:absolute;top:3px;border-left:2px solid #4c9dd4;padding:2px 6px;white-space:nowrap;font-size:10px;color:#b5d8e8;background:#243942;max-width:110px;overflow:hidden}.midiInspector{height:210px;max-height:28dvh;flex-shrink:0;display:flex;flex-direction:column;background:#1b292f;border-top:1px solid #56727f}.inspectMeta{font-size:11px;padding:4px 14px;color:#aec6cf;display:flex;align-items:center;justify-content:space-between;gap:8px}.inspectMeta button{font-size:10px;padding:5px}.midiInspector>p{padding:10px}.pianoPreview{flex:1;min-height:0;padding:5px 16px;overflow:auto}.pianoPreview svg{height:100%;min-height:50px;width:100%;background:repeating-linear-gradient(to top,#2c404a 0,#2c404a 1px,transparent 1px,transparent 12px);fill:#87cabb}.shortcutHelp{max-width:min(520px,94vw);background:#1b2a33;color:#d8e4e9;border:1px solid #4c6c7d;border-radius:10px;padding:26px}.shortcutHelp::backdrop{background:#000b}.shortcutHelp h2{font-size:20px}.shortcutHelp p{font-size:12px;line-height:1.8;color:#9eb7c4}.shortcutHelp dl{font-size:13px}.shortcutHelp button{float:right}@media(max-width:820px){.toolbar{flex-wrap:wrap}.utilityButtons{margin-left:auto}.utilityButtons button{font-size:10px;padding:6px}.credits{font-size:9px;padding:5px}.mapLists{grid-template-columns:1fr}.welcome{padding-bottom:48px}}
-.presetBadge{margin:7px 8px;padding:6px 7px;border-left:2px solid #65aed8;background:#1c2b36;overflow-wrap:anywhere;font-size:10px;line-height:1.6}.presetBadge small{display:block;font-size:8px;color:#80aabc}.presetBadge>div{margin:4px 0;color:#d5e6ef}
-
-.privacyNotice{max-width:640px;margin:24px auto 0;text-align:left;font-size:13px;line-height:1.6;color:#aab4be}.privacyNotice h2{font-size:15px}.welcome .privacyNotice p{font-size:13px}.audioFiles{position:relative;max-width:640px;padding:8px 12px;background:#1b252e;color:#ccd5df;font-size:12px;z-index:2}.audioFiles summary{cursor:pointer}.audioFiles div{padding:8px 0;border-bottom:1px solid #35404b}.audioFiles strong,.audioFiles small,.audioFiles code{display:block;overflow-wrap:anywhere;white-space:normal}.lane:has(.audioFiles[open]),.lane:has(.audioFiles[open]) .laneContent{height:auto;min-height:68px}.audioFiles code{font-size:11px;color:#9eadbb;user-select:text}.channel .audioFiles{max-height:260px;overflow:auto}
-
-.landing{height:auto;min-height:100dvh;padding:24px 16px 48px;position:relative}.landing .credits{position:static;grid-row:2}.laneContent:has(.audioFiles){padding-left:0}.laneContent>.audioFiles{width:min(600px,75vw)}
-.landing{grid-template-columns:minmax(0,1fr)}.welcome{min-width:0;width:100%;max-width:760px;justify-self:center}.heroLogo{max-width:100%}
-/* Positioned, read-only audio events. Details do not obscure the timeline. */
-.audioClip small{display:block;padding:7px 6px;color:#15303b;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;font-size:10px}.audioInspector{position:relative;flex-shrink:0;display:flex;flex-wrap:wrap;gap:5px 18px;padding:8px 40px 8px 16px;background:#253945;border-top:1px solid #49606b;font-size:11px}.audioInspector>div{display:flex;gap:8px 18px;flex-wrap:wrap;min-width:0;overflow-wrap:anywhere}.audioInspector small{width:100%;font-size:10px}.audioInspector button{position:absolute;right:6px;top:5px;padding:2px 8px}.unpositionedAudio{position:sticky;left:205px;width:250px;max-width:60vw;background:#29363e;color:#bed1d8;font-size:11px;padding:6px;z-index:2}.unpositionedAudio div{padding:5px;overflow-wrap:anywhere}
-/* A full semitone grid: only the viewport scrolls, with fixed pitch/ruler axes. */
-.midiInspector{height:440px;max-height:50dvh;min-height:235px}.inspectMeta{flex-shrink:0;min-height:30px}.pianoRoll{display:flex;flex:1;min-height:0;flex-direction:column}.pianoControls{display:flex;align-items:center;gap:12px;flex-wrap:wrap;padding:5px 12px;border-bottom:1px solid #415660;font-size:10px;flex-shrink:0}.pianoControls label{display:flex;align-items:center;gap:6px}.pianoControls input{width:80px;accent-color:#8ed6c5}.pianoControls button{padding:4px 8px;font-size:10px}.pianoControls>small{margin-left:auto;font-size:10px}.pianoRollViewport{flex:1;min-height:0;position:relative;overflow:auto;overscroll-behavior:contain;outline-offset:-2px;background:#1b2a32}.pianoSurface{min-width:100%}.pianoRuler{display:flex;position:sticky;top:0;height:25px;background:#243842;z-index:5;border-bottom:1px solid #67838e}.pianoCorner{position:sticky;left:0;flex-shrink:0;padding:5px 4px;background:#243842;z-index:6;font-size:9px;color:#c4d5da;border-right:1px solid #627981}.pianoRuler span{position:absolute;top:4px;padding-left:4px;height:20px;font-size:10px;border-left:1px solid #59707a;color:#a8c0ca}.pianoRuler span.bar{border-color:#91aab4;color:#e0eaee}.pianoBody{display:flex}.pianoKeyboard{position:sticky;left:0;flex-shrink:0;background:#19232a;z-index:4;border-right:2px solid #738d97}.pianoKey{position:absolute;width:100%;border-bottom:1px solid #6c7e84;display:flex;align-items:center;justify-content:space-between;padding:0 6px;font-size:10px;user-select:none}.pianoKey.white{background:#c6d1d5;color:#26383f}.pianoKey.black{background:#26353e;color:#d0e1e8;border-right:14px solid #6d7f86}.pianoKey small{font-size:8px;color:inherit;opacity:.7}.pianoKey.octave{color:#1e6476;font-weight:700;border-bottom:2px solid #6b929e}.pianoGrid{position:relative;overflow:hidden;background:#283b43;flex-shrink:0}.pianoRow{position:absolute;width:100%;border-bottom:1px solid #56727d38;pointer-events:none}.pianoRow.black{background:#182a3380}.pianoRow.octave{border-bottom:1px solid #84abb66b}.pianoGridLine{position:absolute;width:1px;background:#77949d38;pointer-events:none}.pianoGridLine.bar{background:#9ab6bf70}.pianoNote{position:absolute;padding:0 3px;border:1px solid #abe4d5;border-radius:2px;background:#79cbb6;color:#0c322c;min-width:3px;overflow:hidden;text-align:left;font-size:10px;line-height:1;touch-action:pan-x pan-y}.pianoNote:hover,.pianoNote.selected{opacity:1!important;background:#d3f2aa;border-color:#f0ffd8;z-index:2}.pianoNote.selected{outline:1px solid #fff;outline-offset:1px}.pianoNote span{white-space:nowrap;pointer-events:none}.noteDetails{display:flex;flex-shrink:0;gap:5px 15px;flex-wrap:wrap;padding:6px 12px;min-height:28px;border-top:1px solid #4b6670;font-size:11px;color:#b8d3dd}.noteDetails b{color:#dcf4cc}.pianoEmpty{position:sticky;left:10px;top:10px;display:inline-block;color:#a5bec6;font-size:12px;margin:10px}.inspectMeta{overflow-wrap:anywhere}.inspectMeta button{flex-shrink:0}
-@media(max-width:820px){.midiInspector{height:390px;max-height:52dvh;min-height:245px}.pianoControls{gap:5px 10px;padding:5px 8px}.pianoControls input{width:65px}.pianoControls>small{flex-basis:100%;margin-left:0;font-size:9px}.inspectMeta{font-size:10px;padding:5px 8px}.noteDetails{gap:3px 9px;font-size:10px;padding:5px 8px}.unpositionedAudio{left:135px}.audioInspector{font-size:10px;padding-left:8px}}
-
-.songInfo dd{min-width:0;overflow-wrap:anywhere}.songInfo dt{flex-shrink:0}.welcome .eyebrow{line-height:1.8;letter-spacing:1.5px}
-
-/* Export is isolated to a new copy; the arrangement stays read-only. */
-.compatibilityExport{max-width:520px;margin:26px auto 0;text-align:left;border:1px solid #45616a;border-radius:8px;overflow:hidden}.compatibilityToggle{display:flex;align-items:center;justify-content:space-between;gap:10px;width:100%;text-align:left;border:0;border-radius:0;background:#24363f;font-size:13px}.compatibilityToggle small{font-size:10px;white-space:normal}.compatibilityBody{padding:14px;font-size:12px;line-height:1.65;overflow-wrap:anywhere}.compatibilityBody p{margin:0 0 14px;color:#b3c8d0}.compatibilityBody label{display:flex;align-items:center;justify-content:space-between;gap:12px}.compatibilityBody select{font:inherit;max-width:65%;background:#1b292f;color:#d7e7e5;border:1px solid #59747f;border-radius:5px;padding:9px}.compatibilityBody h3{font-size:12px;margin:15px 0 5px}.compatibilityBody ul{margin:4px 0 12px;padding-left:19px}.compatibilityWarnings{color:#c9b58c}.compatibilityBlocker{color:#efb2a8}.compatibilityDownload{width:100%;margin-top:8px;font-size:12px}.compatibilityExport button{white-space:normal}.songInfo dl{max-width:420px}.songInfo dd{max-width:68%}
-
-/* A preview-only example with an explicit no-export notice on every screen. */
-.welcomeActions{display:flex;flex-direction:column;align-items:center;gap:10px;margin:28px 0 22px}.welcome .welcomeActions .primary{margin:0;padding:13px 22px;font-size:15px}.welcome .welcomeActions .primary:hover{background:#a5e4d5}.welcomeActions .demoOpen{padding:8px 18px;font-size:12px;background:transparent;color:#b3c9ca;border-color:#4c646b;border-radius:6px}
-.demoNotice{padding:9px 22px;background:#34463d;border-bottom:1px solid #597260;color:#cce0bc;font-size:12px;line-height:1.5}.homeButton{font-size:12px;white-space:nowrap}
-@media(max-width:820px){.demoNotice{padding:8px 12px;font-size:11px}.homeButton{padding:8px;font-size:10px}header{flex-wrap:wrap}.headerTitle{min-width:70px}.logoBrand{width:100px}}
-
-/* Shared bottom-dock splitter: touch drag, mouse drag and keyboard. */
-.resizablePanel{position:relative;min-height:0;max-height:none;flex-shrink:0}
-.resizablePanel .channelScroll{min-height:0}
-.resizablePanel .mixerHeading{flex-shrink:0}
-.panelResizeHandle{height:14px;flex-shrink:0;cursor:ns-resize;touch-action:none;user-select:none;display:flex;align-items:center;justify-content:center;background:#202c32;border-bottom:1px solid #40515b;outline-offset:-2px}
-.panelResizeHandle span{height:3px;width:48px;border-radius:2px;background:#8b9ea8;pointer-events:none}
-.panelResizeHandle:hover,.panelResizeHandle:focus-visible{background:#354b55;outline:2px solid #8ed6c5}
-@media(pointer:coarse){.panelResizeHandle{height:24px}}
-
-/* Horizontal time zoom and vertical track zoom are independent. */
-.arrangeTools{gap:10px;flex-wrap:wrap;flex-shrink:0}
-.arrangeZoom{display:flex;align-items:center;gap:14px;flex-wrap:wrap}
-.arrangeZoom output{min-width:24px;color:#aebfc7;font-variant-numeric:tabular-nums}
-.resetTrackHeight{font-size:11px;padding:5px 8px}
-.lane .clip svg{height:calc(100% - 22px);min-height:0}
-.compactTracks .lane .trackHeader{padding:3px 8px;gap:6px}
-.compactTracks .lane .trackHeader div>small{display:none}
-.compactTracks .lane .audioClip small{display:none}
-@media(max-width:820px){.arrangeZoom{gap:8px}.arrangeZoom input{width:72px}}
-
-/* Saved Kontakt rack — same channel-strip footprint, detail on demand. */
-.trackHeader div>small{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
-.unassignedRacks{margin-bottom:24px}
-.unassignedRacks .sectionLabel{margin-bottom:3px;color:#8ed6c5}
-.unassignedRacks .pluginItem>span{overflow-wrap:anywhere}
-.unassignedRacks .rackBadge{margin-top:8px}
-.unassignedRacks .rackBadge small{margin-top:0}
-.rackBadge{padding:0;flex-shrink:0}
-.rackBadge button{display:block;width:100%;padding:7px;text-align:left;background:transparent;border:0;border-radius:0;line-height:1.5;overflow-wrap:anywhere}
-.rackBadge button:hover,.rackBadge button:focus-visible{background:#284251;outline:1px solid #8fd3dc;outline-offset:-1px}
-.rackBadge small{font-size:10px;color:#a3bdcb}
-.rackBadge strong{display:block;font-size:11px;font-weight:550;margin:3px 0 5px}
-.rackBadge span{color:#8ed6c5;font-size:10px;display:block}
-.rackBadge b{float:right}
-.rackDialog{padding:0;border:1px solid #45616e;background:#19242d;color:#e5edf2;border-radius:12px;width:min(590px,94vw);max-width:94vw;max-height:91dvh;box-shadow:0 18px 60px #0007;color-scheme:dark}
-.rackDialog::backdrop{background:#060e15bd}
-.rackBody{display:flex;flex-direction:column;max-height:90dvh;padding:21px;gap:12px;font-size:13px}
-.rackTitleBar,.rackControls,.rackSlotHead,.rackProgramName{display:flex;align-items:center;gap:10px}
-.rackTitleBar{justify-content:space-between}
-.rackTitleBar>div{min-width:0}
-.rackTitleBar h2{font-size:20px;line-height:1.25;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;margin:4px 0 0}
-.rackTitleBar small{font-size:11px;letter-spacing:.05em;color:#99c7cb}
-.rackTitleBar button{border:0;font-size:22px;width:38px;line-height:38px;flex-shrink:0;padding:0}
-.rackControls{flex-wrap:wrap;gap:7px;border-top:1px solid #31444d;padding-top:13px}
-.rackControls strong{flex:auto;font-size:12px;font-weight:500;color:#92deca}
-.rackControls select,.rackControls button,.morePrograms{font:inherit;font-size:12px;color:#dbebee;background:#243842;border:1px solid #425a64;border-radius:6px;padding:7px;min-height:34px;cursor:pointer;max-width:100%}
-.rackControls button:hover,.morePrograms:hover{background:#374c55}
-.rackHint,.rackFoot{font-size:12px;line-height:1.6;color:#afc2cc;margin:0;overflow-wrap:anywhere}
-.rackFoot{color:#acc2ce;font-size:11px}
-.rackList{display:flex;flex-direction:column;gap:9px;min-height:74px;overflow-y:auto;overscroll-behavior:contain;padding:1px 4px 1px 0;margin:0;list-style:none;font-variant-numeric:tabular-nums}
-.rackSlot{background:#23323e;border-radius:7px;padding:12px 14px;border:1px solid #334651;border-left:3px solid #4d6877}
-.rackSlot.rackMatched{border-left-color:#8ed6c5;background:#21383d}
-.rackSlotHead{font-size:12px;color:#abc3cf;flex-wrap:wrap;row-gap:4px}
-.rackSlotHead b{color:#d1e1e8;font-weight:600}
-.rackSlotHead em{font-style:normal;color:#a5f2de;margin-left:auto;font-size:12px}
-.rackProgram{display:grid;grid-template-columns:minmax(0,1fr) 84px 55px;gap:6px;align-items:baseline;padding-top:11px}
-.rackProgram+.rackProgram{border-top:1px solid #abc3cf1f;margin-top:10px}
-.rackProgramName{min-width:0;align-items:baseline;gap:9px}
-.rackProgramName code{color:#a6c7d6;white-space:nowrap;font:11px ui-monospace,monospace}
-.rackProgramName strong{overflow-wrap:anywhere;line-height:1.4;font-size:14px;font-weight:600}
-.rackProgram>span{color:#d3e3ea;text-align:right;font-size:12px}
-.morePrograms{display:block;margin-top:12px;width:100%}
-@media(max-width:550px){
-  .rackBody{padding:15px 13px;gap:10px}.rackTitleBar h2{font-size:17px}
-  .rackControls strong{flex-basis:100%}.rackControls select,.rackControls button{min-height:40px;flex:1 0 auto}
-  .rackSlot{padding:11px}.rackSlotHead{font-size:11px;gap:8px}.rackProgram{grid-template-columns:auto 1fr;gap:6px 16px}
-  .rackProgramName{grid-column:1/-1}.rackProgram>span{text-align:left}.rackProgram>span::before{content:attr(title) '  ';color:#95b0be;font-size:11px}
+/* Shared controls. Keep ordinary buttons quiet; only the primary action is filled. */
+:root {
+  font-family: Inter, -apple-system, BlinkMacSystemFont, 'Segoe UI', 'PingFang SC', 'Microsoft YaHei', 'Noto Sans CJK SC', sans-serif;
+  font-size: 13px;
+  font-variant-numeric: tabular-nums;
+  color: var(--text);
+  background: var(--bar);
+  accent-color: var(--accent);
+  scrollbar-color: var(--edge) transparent;
 }
-@media(max-height:510px){.rackBody{max-height:none;padding:12px;gap:7px}.rackList{overflow:visible;min-height:auto}.rackControls{padding-top:8px}}
+* { box-sizing: border-box; scrollbar-width: thin; }
+*::-webkit-scrollbar { width: 8px; height: 8px; }
+*::-webkit-scrollbar-thumb { background: var(--edge); border-radius: 4px; }
+*::-webkit-scrollbar-corner { background: transparent; }
+body { margin: 0; }
+button, input, select { font: inherit; color: inherit; }
+button {
+  cursor: pointer;
+  border: 0;
+  border-radius: var(--radius);
+  padding: 8px 12px;
+  background: var(--well);
+  color: var(--secondary);
+}
+button:where(:enabled:hover) { background: var(--hover); color: var(--text); }
+button:disabled { color: var(--dim); cursor: default; }
+button.active { background: var(--selected); color: var(--bright); }
+button.active:hover { background: var(--wash); }
+.primary:enabled { background: var(--accent); color: var(--on-accent); font-weight: 600; }
+.primary:enabled:hover { background: var(--bright); }
+input:not([type]), select {
+  color: var(--text);
+  background: var(--field);
+  border: 1px solid var(--edge);
+  border-radius: var(--radius);
+  padding: 8px 10px;
+}
+input::placeholder { color: var(--muted); }
+input[type=range] { width: 96px; margin: 0; cursor: pointer; }
+summary, select { cursor: pointer; }
+:focus-visible { outline: 2px solid var(--accent); outline-offset: 1px; }
+.muted, small { color: var(--muted); }
+.uiIcon { display: block; flex: none; width: 16px; height: 16px; }
+header button, .toolbar button, .readonly, .welcomeActions .primary, .privacyNotice h2 {
+  display: inline-flex; align-items: center; justify-content: center; gap: 7px; white-space: nowrap;
+}
+.logoBrand, .heroLogo { position: relative; overflow: hidden; flex: none; }
+.logoBrand img, .heroLogo img {
+  position: absolute; top: 0; left: 0; display: block; width: 100%; height: auto;
+  transform: translateY(-27%); mix-blend-mode: lighten;
+}
+.eyebrow, .sectionLabel { color: var(--muted); font-size: 11px; letter-spacing: .13em; font-weight: 600; }
+h1 { font-size: 25px; line-height: 1.3; margin: 12px 0 6px; overflow-wrap: anywhere; }
+.credits {
+  flex: none; display: flex; align-items: center; justify-content: center; gap: 9px;
+  background: var(--bar); color: var(--dim); font-size: 10px; padding: 5px 8px;
+}
+.credits a { color: var(--muted); text-decoration: none; }
+.credits a:hover { color: var(--bright); text-decoration: underline; }
+.status, .busy {
+  position: fixed; left: 50%; transform: translateX(-50%); z-index: 30;
+  border-radius: var(--radius); padding: 11px 18px; box-shadow: var(--shadow);
+  background: var(--float); color: var(--text); max-width: 90vw; overflow-wrap: anywhere;
+}
+.status { bottom: 28px; border-left: 3px solid var(--accent); }
+.busy { top: 16px; color: var(--bright); z-index: 40; }
+
+/* File picker */
+.landing {
+  display: grid; grid-template-columns: minmax(0, 1fr); grid-template-rows: 1fr auto;
+  place-items: center; min-height: 100dvh; background: var(--bar); padding: 16px;
+}
+.welcome { width: min(100%, 660px); padding: 10px 0 24px; text-align: center; }
+.heroLogo { width: min(330px, 78vw); aspect-ratio: 2.15; margin: 0 auto 10px; }
+.welcome .eyebrow { line-height: 1.6; font-weight: 500; letter-spacing: .08em; }
+.welcome h1 { font-size: clamp(20px, 4vw, 27px); margin: 22px 0 8px; }
+.welcome p { margin: 6px 0; color: var(--secondary); line-height: 1.7; }
+.welcome p.muted { font-size: 12px; color: var(--muted); }
+.welcomeActions { display: flex; flex-direction: column; align-items: center; gap: 10px; margin: 24px 0 14px; }
+.welcomeActions .primary { padding: 12px 22px; font-size: 15px; gap: 9px; }
+.welcomeActions .primary .uiIcon { width: 19px; height: 19px; }
+.demoOpen { padding: 8px 18px; font-size: 12px; }
+.privacyNotice { margin-top: 30px; text-align: left; border-top: 1px solid var(--rule); padding: 18px 4px 0; }
+.privacyNotice h2 { margin: 0 0 3px; color: var(--secondary); font-size: 13px; font-weight: 600; }
+.privacyNotice p { font-size: 12px; color: var(--muted); }
+
+/* Project frame */
+.app { display: flex; flex-direction: column; height: 100dvh; overflow: hidden; background: var(--seam); }
+header, .toolbar, .demoNotice { flex: none; }
+header, .toolbar {
+  display: flex; align-items: center; gap: 8px; padding: 0 14px;
+  background: var(--bar); border-bottom: 1px solid var(--seam);
+}
+header { min-height: 52px; }
+header button, .toolbar button { padding: 7px 11px; font-size: 12px; min-height: 32px; }
+.logoBrand { width: 104px; height: 47px; }
+.headerTitle {
+  flex: 1; min-width: 0; margin-left: 10px; padding-left: 16px; border-left: 1px solid var(--rule);
+  font-size: 14px; font-weight: 600; line-height: 22px; overflow: hidden; white-space: nowrap; text-overflow: ellipsis;
+}
+.readonly { font-size: 11px; color: var(--muted); margin-right: 8px; gap: 4px; }
+.readonly .uiIcon { width: 14px; height: 14px; }
+.demoNotice { padding: 5px 14px; font-size: 11px; line-height: 1.45; background: var(--canvas); color: var(--secondary); border-bottom: 1px solid var(--seam); }
+.toolbar { background: var(--panel); padding-block: 6px; gap: 14px; }
+.switch, .utilityButtons { display: flex; gap: 4px; }
+.switch { padding: 2px; border-radius: 7px; background: var(--bar); }
+.switch button:not(.active) { background: transparent; }
+.switch button:not(.active):hover { background: var(--well); }
+.switch button { min-height: 28px; padding-block: 5px; }
+.toolbar .desktop { font-size: 12px; margin-left: auto; white-space: nowrap; }
+.workspace { flex: 1; min-height: 0; overflow: hidden; }
+
+/* Song overview */
+.overview { height: 100%; display: grid; grid-template-columns: 230px minmax(0, 1fr) 245px; gap: 1px; }
+.overviewTracks, .overviewPlugins, .songInfo { min-width: 0; overflow: auto; background: var(--panel); padding: 16px 12px; }
+.sectionLabel { display: flex; justify-content: space-between; gap: 4px; margin: 0 2px 12px; }
+.overviewTracks input { width: 100%; margin-bottom: 10px; font-size: 12px; }
+.trackName {
+  display: flex; align-items: center; gap: 9px; width: 100%; padding: 8px; margin: 2px 0;
+  text-align: left; font-size: 12px; background: transparent; color: var(--text);
+  border-left: 3px solid var(--track); border-radius: 0 4px 4px 0;
+}
+.trackName:hover { background: var(--well); }
+.trackName[aria-current=true] { background: var(--selected); color: var(--bright); }
+.trackName small { min-width: 16px; font-size: 10px; }
+.trackName span, .trackHeader strong, .trackHeader div > small, .clip span, .audioClip small {
+  display: block; white-space: nowrap; overflow: hidden; text-overflow: ellipsis;
+}
+.pluginItem { padding: 11px 3px; border-bottom: 1px solid var(--divider); overflow-wrap: anywhere; }
+.pluginItem > small { display: block; font-size: 11px; margin-top: 4px; }
+.songInfo { text-align: center; padding: 22px 24px 36px; background: var(--canvas); }
+.artwork { display: block; width: min(100%, 260px); height: clamp(140px, 23vh, 208px); object-fit: contain; margin: 16px auto; border-radius: var(--radius); }
+.noArtwork { display: flex; flex-direction: column; align-items: center; justify-content: center; background: var(--float); color: var(--secondary); font-size: 52px; }
+.noArtwork small { font-size: 12px; margin-top: 6px; }
+.artist { margin: 5px 0 18px; color: var(--secondary); overflow-wrap: anywhere; }
+.songStats { display: flex; justify-content: center; margin: 20px auto; max-width: 344px; }
+.songStats > div { flex: 1; min-width: 0; }
+.songStats > div + div { border-left: 1px solid var(--rule); }
+.songStats b { display: block; font-size: 22px; font-weight: 500; }
+.songStats small { display: block; margin-top: 4px; letter-spacing: .07em; }
+dl { margin: 18px auto; max-width: 420px; font-size: 12px; }
+dl > div { display: flex; justify-content: space-between; gap: 12px; padding: 8px 0; border-bottom: 1px solid var(--divider); }
+dt { color: var(--muted); text-align: left; }
+dd { margin: 0; min-width: 0; max-width: 68%; overflow-wrap: anywhere; text-align: right; }
+.timingMap, .compatibilityExport {
+  max-width: 480px; margin: 16px auto; text-align: left; font-size: 12px;
+  border-radius: var(--radius); background: var(--panel); border: 1px solid var(--edge);
+}
+.timingMap { padding: 10px 12px; overflow-wrap: anywhere; }
+.timingMap summary { color: var(--secondary); }
+.timingMap summary:hover, .mapLists h4 { color: var(--bright); }
+.mapLists { display: grid; grid-template-columns: 1fr 1fr; gap: 14px; }
+.mapLists p { display: flex; flex-wrap: wrap; gap: 8px; }
+.mapLists em, .compatibilityWarnings { color: var(--warning); }
+.songInfo > .primary { padding: 10px 18px; }
+.compatibilityExport { margin-top: 24px; overflow: hidden; }
+.compatibilityToggle, .compatibilityBody label { display: flex; align-items: center; justify-content: space-between; gap: 12px; }
+.compatibilityToggle { width: 100%; border-radius: 0; text-align: left; padding: 11px; outline-offset: -2px; }
+.compatibilityToggle small { font-size: 11px; }
+.compatibilityBody { padding: 14px; line-height: 1.65; overflow-wrap: anywhere; }
+.compatibilityBody p { margin: 0 0 14px; color: var(--secondary); }
+.compatibilityBody select { max-width: 65%; }
+.compatibilityBody h3 { font-size: 12px; margin: 15px 0 5px; }
+.compatibilityBody ul { margin: 4px 0 12px; padding-left: 19px; }
+.compatibilityBody .compatibilityBlocker { color: var(--error); }
+.compatibilityDownload { width: 100%; margin-top: 8px; }
+
+/* Arrangement. The scroll origin is shared by the ruler, events and map lanes. */
+.arrangement {
+  --track-width: 200px;
+  height: 100%; display: flex; flex-direction: column; background: var(--canvas);
+  container-type: size;
+}
+.arrangeTools, .arrangeZoom, .arrangeZoom label, .pianoControls label, .exportBar { display: flex; align-items: center; }
+.arrangeTools, .exportBar {
+  flex: none; padding: 6px 14px; background: var(--panel); color: var(--secondary); font-size: 12px; gap: 8px;
+}
+.arrangeTools { justify-content: space-between; border-bottom: 1px solid var(--seam); }
+.arrangeTools small { font-size: 11px; }
+.arrangeZoom { gap: 16px; }
+.arrangeZoom label, .pianoControls label { gap: 7px; white-space: nowrap; }
+.arrangeZoom output { min-width: 23px; color: var(--text); }
+.resetTrackHeight, .pianoControls button, .inspectMeta button { padding: 5px 9px; font-size: 11px; }
+.timelineScroll { flex: 1; min-height: 0; overflow: auto; position: relative; background: var(--canvas); }
+.timeline { min-width: 100%; }
+.ruler, .lane, .mapLane { display: flex; }
+.ruler, .pianoRuler {
+  position: sticky; top: 0; z-index: 5; height: 28px;
+  background: var(--bar); border-bottom: 1px solid var(--seam); font-size: 11px;
+}
+.trackHeader {
+  flex: 0 0 var(--track-width); position: sticky; left: 0; z-index: 3; min-width: 0;
+  display: flex; gap: 10px; align-items: center; text-align: left; overflow: hidden;
+  background: var(--panel); padding: 0 10px; border-radius: 0; border-right: 1px solid var(--seam);
+  border-bottom: 1px solid var(--seam); font-size: 11px; color: var(--secondary); outline-offset: -2px;
+}
+.ruler .trackHeader, .mapLane .trackHeader { background: var(--bar); padding-left: 14px; }
+.ruler .trackHeader { z-index: 6; border-bottom: none; }
+.rulerBars, .mapContent, .laneContent { position: relative; flex: none; }
+.rulerBars span, .pianoRuler span {
+  position: absolute; bottom: 0; height: 20px; padding-left: 5px; border-left: 1px solid var(--edge);
+  color: var(--secondary); line-height: 1.35;
+}
+.mapLane { height: 25px; background: var(--canvas); }
+.mapContent { border-bottom: 1px solid var(--divider); }
+.mapContent > span {
+  position: absolute; top: 2px; max-width: 110px; padding: 2px 6px; white-space: nowrap; overflow: hidden;
+  background: var(--selected); color: var(--bright); font-size: 11px; line-height: 16px; border-left: 2px solid var(--accent);
+}
+.lane .trackHeader { border-left: 3px solid var(--track); }
+.trackHeader > div { min-width: 0; }
+.trackHeader strong { font-size: 12px; color: var(--text); font-weight: 600; }
+.trackHeader small { font-size: 11px; }
+.trackHeader > small { flex: none; width: 16px; text-align: right; }
+.trackHeader div > small { margin-top: 4px; }
+.laneContent { background-color: var(--canvas); border-bottom: 1px solid var(--seam); }
+.lane:nth-child(odd) .laneContent { background-color: color-mix(in srgb, var(--canvas) 60%, var(--panel)); }
+.lane .trackHeader:hover, .lane.selected .trackHeader { background: var(--raised); }
+.lane.selected .trackHeader strong { color: var(--bright); }
+.lane.selected .laneContent { background-color: var(--float); }
+.laneEmpty { position: sticky; top: 0; left: calc(var(--track-width) + 12px); display: inline-block; margin: 9px 12px; color: var(--muted); font-size: 11px; }
+
+/* Inset borders preserve the exact event width, including very short events. */
+.clip {
+  --tint: 21%;
+  position: absolute; top: 6px; min-width: 3px; padding: 0; overflow: hidden;
+  display: block; container-type: inline-size; border-radius: 4px; text-align: left;
+  background: color-mix(in srgb, var(--tone) var(--tint), var(--canvas));
+  box-shadow: inset 0 0 0 1px color-mix(in srgb, var(--tone) 55%, var(--canvas));
+  color: var(--text);
+}
+.clip span, .audioClip small {
+  position: absolute; left: 6px; right: 5px; top: 3px; font-size: 11px; line-height: 15px;
+}
+.clip svg { position: absolute; left: 0; top: 18px; width: 100%; height: calc(100% - 20px); fill: var(--tone); }
+.audioClip { --tint: 15%; }
+.audioClip small { top: 23px; color: var(--tone); }
+.clip:hover { --tint: 26%; box-shadow: inset 0 0 0 1px var(--tone); }
+.clip.picked { --tint: 31%; z-index: 2; box-shadow: inset 0 0 0 2px var(--tone); }
+.clip:focus-visible { z-index: 2; }
+.compactTracks .lane .trackHeader { padding: 0 8px; gap: 6px; }
+.compactTracks .trackHeader div > small, .compactTracks .audioClip small { display: none; }
+.compactTracks .clip:not(.audioClip) span { display: none; }
+.compactTracks .clip svg { top: 2px; height: calc(100% - 4px); }
+@container (max-width: 42px) {
+  .clip span, .audioClip small { visibility: hidden; }
+  .clip svg { top: 2px; height: calc(100% - 4px); }
+}
+.unpositionedAudio {
+  position: sticky; left: calc(var(--track-width) + 4px); z-index: 2; width: min(250px, 55vw); max-height: 170px;
+  overflow: auto; background: var(--float); color: var(--secondary); font-size: 11px; padding: 6px;
+}
+.unpositionedAudio div { padding: 5px; overflow-wrap: anywhere; }
+.audioInspector {
+  position: relative; flex: none; padding: 8px 44px 8px 14px; max-height: 40%; overflow: auto;
+  background: var(--float); border-top: 1px solid var(--seam); font-size: 12px;
+}
+.audioInspector > div { display: flex; flex-wrap: wrap; gap: 4px 16px; overflow-wrap: anywhere; color: var(--secondary); }
+.audioInspector strong { color: var(--text); }
+.audioInspector small { display: block; margin-top: 4px; font-size: 11px; }
+.audioInspector button { position: absolute; right: 6px; top: 5px; padding: 2px 9px; font-size: 18px; }
+.exportBar { border-top: 1px solid var(--seam); }
+.exportBar > span { flex: 1; }
+.exportBar button { padding: 7px 11px; }
+
+/* Bottom dock. ResizablePanel sets the usable height range at runtime. */
+.resizablePanel {
+  position: relative; display: flex; flex-direction: column; flex: none; min-height: 0;
+  overflow: auto; background: var(--bar); border-top: 1px solid var(--seam); container-type: size;
+}
+.mixer { height: 300px; }
+.midiInspector { height: 440px; }
+.panelResizeHandle {
+  display: flex; flex: none; align-items: center; justify-content: center; height: 14px;
+  cursor: ns-resize; touch-action: none; user-select: none; outline-offset: -2px;
+  background: var(--canvas); border-bottom: 1px solid var(--seam);
+}
+.panelResizeHandle span { width: 48px; height: 3px; border-radius: 2px; background: var(--dim); pointer-events: none; }
+.panelResizeHandle:hover, .panelResizeHandle:focus-visible { background: var(--selected); }
+.panelResizeHandle:hover span, .panelResizeHandle:focus-visible span { background: var(--accent); }
+.mixerHeading {
+  flex: none; display: flex; align-items: center; justify-content: space-between; gap: 8px;
+  padding: 3px 10px 3px 14px; color: var(--secondary); font-weight: 600; font-size: 11px; letter-spacing: .08em;
+}
+.mixerHeading small { margin-left: 10px; font-size: 11px; font-weight: 400; letter-spacing: normal; }
+.mixerHeading button { flex: none; padding: 0; width: 28px; height: 27px; line-height: 1; font-size: 19px; }
+.midiInspector > p { margin: 12px; }
+
+/* F3 · channel strips */
+.channelScroll { display: flex; flex: 1; min-height: 0; overflow-x: auto; overflow-y: hidden; gap: 2px; padding: 0 8px 5px; }
+.channel {
+  flex: 0 0 174px; min-width: 0; overflow: auto; background: var(--panel);
+  border-bottom: 4px solid var(--track); padding-bottom: 8px;
+}
+.channelTop {
+  position: sticky; top: 0; z-index: 1; width: 100%; display: flex; align-items: center; gap: 9px;
+  padding: 9px 10px; border-radius: 0; text-align: left; background: var(--float); color: var(--text);
+  font-size: 12px; border-bottom: 1px solid var(--seam); overflow-wrap: anywhere; outline-offset: -2px;
+}
+.channelTop:hover { background: var(--raised); }
+.channel.selected { outline: 1px solid var(--accent); outline-offset: -1px; background: var(--raised); }
+.channel.selected .channelTop { color: var(--bright); background: var(--selected); }
+.channel.selected .channelTop small { color: var(--bright); }
+.pluginGroup { padding: 0 8px; }
+.pluginGroup h4, .presetBadge small { font-size: 10px; color: var(--muted); font-weight: 500; letter-spacing: .05em; }
+.pluginGroup h4 { margin: 10px 0 5px; }
+.pluginGroup > div { margin: 3px 0; padding: 5px 7px; border-radius: 4px; font-size: 12px; overflow-wrap: anywhere; background: var(--well); }
+.pluginGroup p { font-size: 11px; color: var(--muted); margin: 3px 0; }
+.audioFiles { padding: 8px 10px; background: var(--canvas); color: var(--secondary); font-size: 11px; }
+.audioFiles div { padding: 8px 0; border-bottom: 1px solid var(--divider); }
+.audioFiles strong, .audioFiles small, .audioFiles code { display: block; overflow-wrap: anywhere; white-space: normal; }
+.audioFiles code { font-size: 11px; color: var(--muted); user-select: text; }
+.presetBadge { margin: 7px 8px; padding: 6px 7px; background: var(--bar); border-radius: 4px; overflow-wrap: anywhere; font-size: 11px; line-height: 1.5; }
+.presetBadge small { display: block; }
+.presetBadge > div { margin: 3px 0; color: var(--secondary); }
+.rackBadge { padding: 0; border-left: 2px solid var(--accent); background: var(--selected); }
+.rackBadge button { display: block; width: 100%; padding: 7px; text-align: left; background: transparent; border-radius: 0; line-height: 1.5; overflow-wrap: anywhere; outline-offset: -2px; }
+.rackBadge button:hover { background: var(--well); }
+.rackBadge small { color: var(--secondary); letter-spacing: normal; }
+.rackBadge strong { display: block; font-size: 12px; color: var(--text); margin: 3px 0; }
+.rackBadge span { color: var(--bright); font-size: 11px; display: block; }
+.rackBadge b { float: right; }
+.unassignedRacks { margin-bottom: 22px; }
+.unassignedRacks .sectionLabel { margin-bottom: 3px; color: var(--bright); }
+.unassignedRacks .rackBadge { margin: 8px 0 0; }
+
+/* F2 · pitched rows and bar lines use independent axes. */
+.inspectMeta, .pianoControls, .noteDetails {
+  display: flex; flex: none; align-items: center; gap: 6px 16px; padding: 5px 14px;
+  color: var(--secondary); font-size: 11px; background: var(--panel);
+}
+.inspectMeta { justify-content: space-between; overflow-wrap: anywhere; }
+.inspectMeta button { flex: none; }
+.pianoRoll { display: flex; flex: 1; min-height: 0; flex-direction: column; }
+.pianoControls { flex-wrap: wrap; border-top: 1px solid var(--divider); border-bottom: 1px solid var(--seam); }
+.pianoControls input { width: 80px; }
+.pianoControls > small { margin-left: auto; font-size: 11px; }
+.pianoRollViewport {
+  position: relative; flex: 1; min-height: 0; overflow: auto; overscroll-behavior: contain;
+  outline-offset: -2px; background: var(--canvas);
+}
+.pianoSurface { min-width: 100%; }
+.pianoRuler { display: flex; height: 25px; }
+.pianoCorner {
+  position: sticky; left: 0; flex: none; z-index: 6; padding: 5px 4px; background: var(--bar);
+  border-right: 1px solid var(--seam); font-size: 10px; color: var(--secondary);
+}
+.pianoRuler span { font-size: 10px; color: var(--muted); height: 17px; }
+.pianoRuler span.bar { height: 20px; color: var(--text); border-left-color: var(--dim); }
+.pianoBody { display: flex; }
+.pianoKeyboard { position: sticky; left: 0; flex: none; z-index: 4; background: var(--bar); border-right: 1px solid var(--seam); }
+.pianoKey {
+  position: absolute; width: 100%; display: flex; align-items: center; justify-content: space-between;
+  padding: 0 6px; font-size: 10px; user-select: none; border-bottom: 1px solid var(--seam);
+}
+.pianoKey.white { background: var(--key); color: var(--text); }
+.pianoKey.black { background: var(--field); color: var(--secondary); border-right: 12px solid var(--key); }
+.pianoKey small { color: var(--muted); font-size: 9px; }
+.pianoKey.octave { font-weight: 700; color: var(--bright); box-shadow: inset 3px 0 var(--accent); }
+.pianoGrid { position: relative; overflow: hidden; background: var(--panel); flex: none; }
+.pianoRow { position: absolute; width: 100%; border-bottom: 1px solid var(--divider); pointer-events: none; }
+.pianoRow.black { background: var(--canvas); }
+.pianoRow.octave { border-bottom-color: var(--dim); }
+.pianoGridLine { position: absolute; width: 1px; background: var(--divider); pointer-events: none; }
+.pianoGridLine.bar { background: var(--rule); }
+.pianoNote {
+  position: absolute; padding: 0; border-radius: 2px; min-width: 3px; overflow: hidden; text-align: left;
+  container-type: inline-size; font-size: 10px; line-height: 1; touch-action: pan-x pan-y;
+  background: var(--tone); color: var(--seam); box-shadow: inset 0 0 0 1px var(--rule);
+}
+.pianoNote span { white-space: nowrap; padding-left: 3px; pointer-events: none; }
+@container (max-width: 28px) { .pianoNote span { visibility: hidden; } }
+.pianoNote:hover, .pianoNote.selected { opacity: 1 !important; background: var(--text); color: var(--seam); z-index: 2; }
+.pianoNote.selected { outline: 1px solid var(--tone); outline-offset: 1px; }
+.noteDetails { flex-wrap: wrap; min-height: 28px; border-top: 1px solid var(--seam); }
+.noteDetails b { color: var(--tone); }
+.pianoEmpty { position: sticky; left: 10px; top: 10px; display: inline-block; color: var(--muted); font-size: 12px; margin: 10px; }
+
+/* Help and read-only instrument racks. The slot list scrolls independently. */
+.shortcutHelp, .rackDialog {
+  max-width: 94vw; max-height: 91dvh; border: 1px solid var(--edge); border-radius: 9px;
+  background: var(--float); color: var(--text); box-shadow: var(--shadow);
+}
+.shortcutHelp::backdrop, .rackDialog::backdrop { background: var(--veil); }
+.shortcutHelp { width: 488px; padding: 22px; }
+.shortcutHelp h2 { font-size: 19px; margin: 0; }
+.shortcutHelp p { font-size: 12px; line-height: 1.7; color: var(--secondary); }
+.shortcutHelp dl { font-size: 13px; }
+.shortcutHelp dt { color: var(--bright); font-weight: 600; }
+.shortcutHelp button { float: right; }
+.rackDialog { width: 590px; padding: 0; }
+.rackBody { display: flex; flex-direction: column; max-height: 90dvh; padding: 20px; gap: 12px; font-size: 13px; }
+.rackTitleBar, .rackControls, .rackSlotHead, .rackProgramName { display: flex; align-items: center; gap: 10px; }
+.rackTitleBar { justify-content: space-between; }
+.rackTitleBar > div { min-width: 0; }
+.rackTitleBar h2 { font-size: 20px; line-height: 1.3; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; margin: 3px 0 0; }
+.rackTitleBar small { font-size: 11px; letter-spacing: .05em; color: var(--secondary); }
+.rackTitleBar button { flex: none; width: 36px; padding: 0; line-height: 36px; font-size: 21px; }
+.rackControls { flex-wrap: wrap; gap: 7px; border-top: 1px solid var(--rule); padding-top: 12px; }
+.rackControls strong { flex: auto; color: var(--bright); font-size: 12px; font-weight: 600; }
+.rackControls select, .rackControls button, .morePrograms { font-size: 12px; max-width: 100%; min-height: 34px; padding: 7px 10px; }
+.rackHint, .rackFoot { color: var(--secondary); font-size: 12px; line-height: 1.6; margin: 0; overflow-wrap: anywhere; }
+.rackFoot { font-size: 11px; color: var(--muted); }
+.rackList {
+  display: flex; flex-direction: column; gap: 8px; min-height: 74px; overflow-y: auto; overscroll-behavior: contain;
+  padding: 1px 3px 1px 0; margin: 0; list-style: none;
+}
+.rackSlot { padding: 12px; border: 1px solid var(--divider); border-left: 3px solid var(--edge); background: var(--canvas); border-radius: var(--radius); }
+.rackSlot.rackMatched { background: var(--selected); border-left-color: var(--accent); }
+.rackSlotHead { flex-wrap: wrap; row-gap: 4px; font-size: 12px; color: var(--secondary); }
+.rackSlotHead b { font-weight: 600; color: var(--text); }
+.rackSlotHead em { font-style: normal; font-weight: 600; color: var(--bright); margin-left: auto; }
+.rackProgram { display: grid; grid-template-columns: minmax(0, 1fr) 84px 55px; gap: 6px; align-items: baseline; padding-top: 10px; }
+.rackProgram + .rackProgram { border-top: 1px solid var(--rule); margin-top: 10px; }
+.rackProgramName { min-width: 0; align-items: baseline; gap: 9px; }
+.rackProgramName code { color: var(--secondary); white-space: nowrap; font: 11px ui-monospace, monospace; }
+.rackProgramName strong { overflow-wrap: anywhere; font-size: 14px; line-height: 1.4; font-weight: 600; }
+.rackProgram > span { text-align: right; font-size: 12px; color: var(--text); }
+.morePrograms { display: block; margin-top: 12px; width: 100%; }
+
+/* Small windows and touch screens */
+.compactMixer { display: none; }
+@media (pointer: coarse) {
+  .panelResizeHandle { height: 24px; }
+  input[type=range] { height: 28px; }
+  .mixerHeading button { width: 35px; height: 32px; }
+  .channelTop, .rackBadge button, .audioFiles summary { min-height: 36px; }
+  .audioFiles summary { line-height: 36px; }
+}
+@media (max-width: 940px) {
+  .toolbar { gap: 8px; padding-inline: 9px; }
+  .toolbar button { padding-inline: 8px; gap: 5px; }
+  .toolbar .desktop { display: none; }
+  .utilityButtons { margin-left: auto; }
+  .arrangeTools small { display: none; }
+}
+@media (max-width: 820px) {
+  header { padding: 0 9px; min-height: 48px; gap: 6px; }
+  .logoBrand { width: 90px; height: 41px; }
+  .headerTitle { font-size: 13px; padding-left: 10px; margin-left: 2px; }
+  .readonly { display: none; }
+  .demoNotice { padding: 4px 10px; }
+  .toolbar { flex-wrap: wrap; }
+  .overview { grid-template-columns: minmax(0, 1fr); overflow: auto; }
+  .overviewTracks, .overviewPlugins, .songInfo { overflow: visible; }
+  .songInfo { grid-row: 1; padding: 22px 16px 26px; }
+  .artwork { height: 170px; }
+  .overviewTracks .trackName { min-height: 42px; }
+  .mapLists { grid-template-columns: 1fr; gap: 0; }
+  .arrangement { --track-width: 130px; }
+  .arrangeTools, .exportBar { padding: 5px 8px; font-size: 11px; }
+  .arrangeZoom { gap: 9px; }
+  .arrangeZoom input { width: 72px; }
+  .timeline { margin-right: -70px; }
+  .trackHeader, .compactTracks .lane .trackHeader { padding-inline: 6px; gap: 6px; }
+  .trackHeader > small { width: 13px; }
+  .trackHeader strong { font-size: 11px; }
+  .trackHeader small { font-size: 10px; }
+  .exportBar { flex-wrap: wrap; gap: 5px; }
+  .exportBar button { padding: 8px; }
+  .audioInspector { font-size: 11px; padding-left: 8px; }
+  .mixer { height: 270px; }
+  .midiInspector { height: 390px; }
+  .channel { flex-basis: 162px; }
+  .mixerHeading, .inspectMeta, .pianoControls, .noteDetails { padding-inline: 8px; }
+  .pianoControls, .noteDetails { gap: 3px 9px; }
+  .pianoControls input { width: 65px; }
+  .pianoControls > small { font-size: 10px; }
+}
+@media (max-width: 590px) {
+  /* Icon-only tools keep their accessible text. */
+  .homeButton span, .utilityButtons button:first-child span, .toolbar > button span:last-child, .arrangeTools > span {
+    position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap;
+  }
+  .compactMixer { display: inline; }
+  .landing { padding: 12px 20px; }
+  .welcome .eyebrow { font-size: 10px; }
+  .welcome h1 { margin-top: 18px; }
+  .welcomeActions .demoOpen { min-height: 38px; }
+  .privacyNotice { margin-top: 22px; }
+  header, .toolbar { padding-inline: 6px; gap: 4px; }
+  .logoBrand { width: 78px; height: 36px; }
+  .headerTitle { padding-left: 6px; margin-left: 0; }
+  header button, .toolbar button, .switch button { font-size: 11px; min-height: 36px; padding: 6px 8px; gap: 4px; }
+  .homeButton, .utilityButtons button:first-child { min-width: 35px; }
+  .switch, .utilityButtons { gap: 2px; }
+  .switch .uiIcon { display: none; }
+  .toolbar { padding-block: 4px; }
+  .credits { font-size: 10px; padding: 4px; }
+  .arrangeZoom { width: 100%; justify-content: space-between; gap: 6px; }
+  .arrangeZoom label { gap: 4px; }
+  .arrangeZoom input { width: clamp(48px, 16vw, 74px); }
+  .resetTrackHeight { min-height: 30px; padding: 5px 7px; }
+  .exportBar > span { flex-basis: 100%; }
+  .exportBar button { flex: 1 1 auto; padding: 6px 4px; min-height: 32px; }
+  .pianoControls label { gap: 4px; }
+  .pianoControls input { width: clamp(48px, 16vw, 75px); }
+  .pianoControls > small { flex-basis: 100%; margin-left: 0; }
+  .pianoControls button { padding-inline: 6px; }
+  .noteDetails { font-size: 10px; }
+  .rackBody { padding: 15px 13px; gap: 10px; }
+  .rackTitleBar h2 { font-size: 18px; }
+  .rackControls strong { flex-basis: 100%; }
+  .rackControls select, .rackControls button { flex: 1 0 auto; min-height: 40px; }
+  .rackSlot { padding: 11px; }
+  .rackSlotHead { font-size: 11px; gap: 7px; }
+  .rackProgram { grid-template-columns: auto 1fr; gap: 5px 16px; }
+  .rackProgramName { grid-column: 1 / -1; }
+  .rackProgram > span { text-align: left; }
+  .rackProgram > span::before { content: attr(title) '  '; color: var(--secondary); font-size: 11px; }
+}
+@media (max-width: 445px) {
+  .arrangeZoom label { display: grid; grid-template-columns: 1fr auto; gap: 1px 4px; }
+  .arrangeZoom input { grid-row: 2; grid-column: 1 / -1; width: 100%; min-width: 0; }
+  .arrangeZoom label { flex: 1; min-width: 0; }
+  .arrangeZoom output { grid-row: 1; grid-column: 2; text-align: right; }
+  .exportBar { display: grid; grid-template-columns: 1.2fr .75fr 2fr; }
+  .exportBar > span { grid-column: 1 / -1; }
+  .exportBar button { line-height: 1.3; height: 100%; }
+}
+@media (max-width: 365px) {
+  .toolbar button { padding-inline: 6px; }
+  .utilityButtons button:last-child .uiIcon { display: none; }
+  .switch { gap: 0; }
+  .pianoControls { font-size: 10px; gap: 2px 6px; }
+  .pianoControls input { width: 44px; }
+}
+@media (max-height: 510px) {
+  .rackBody { max-height: none; padding: 12px; gap: 7px; }
+  .rackList { overflow: visible; min-height: auto; }
+  .rackControls { padding-top: 8px; }
+}
+/* Keep a sliver of the timeline and piano visible when the dock is dragged to a limit. */
+@container (max-height: 210px) {
+  .arrangeTools, .exportBar, .inspectMeta, .pianoControls, .noteDetails { padding-block: 2px; }
+  .pianoControls > small { display: none; }
+  .noteDetails, .inspectMeta, .pianoControls { flex-wrap: nowrap; overflow: auto; white-space: nowrap; min-height: 23px; }
+  .pianoControls > * { flex: none; }
+  .mixerHeading { padding-block: 0; }
+  .pianoRoll { min-height: 112px; }
+}
+@container (max-height: 146px) {
+  .arrangeTools, .exportBar { display: none; }
+  .audioInspector { max-height: 32%; padding-block: 2px; }
+}

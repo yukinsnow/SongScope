@@ -4,8 +4,8 @@
   "description": "Studio One / Fender Studio Pro 歌曲结构浏览与 MIDI 导出",
   "start_url": "./",
   "display": "standalone",
-  "background_color": "#14161a",
-  "theme_color": "#14161a",
+  "background_color": "#1b1d20",
+  "theme_color": "#1b1d20",
   "icons": [
     {
       "src": "./icon-192.png",

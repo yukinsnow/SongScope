@@ -3,6 +3,7 @@ import ReactDOM from "react-dom/client";
 import App from "./App";
 import { readSong } from "./lib/song";
 import { exportPartsToMidi, importMidiInto, midiNotesFromBytes } from "./lib/midi";
+import "./theme.css";
 import "./styles.css";
 
 (window as unknown as Record<string, unknown>).__s1 = { readSong, exportPartsToMidi, importMidiInto, midiNotesFromBytes };

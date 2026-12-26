@@ -10,7 +10,7 @@ function createWindow() {
     height: 840,
     minWidth: 960,
     minHeight: 620,
-    backgroundColor: "#14161a",
+    backgroundColor: "#1b1d20",
     titleBarStyle: process.platform === "darwin" ? "hiddenInset" : "default",
     webPreferences: {
       preload: path.join(__dirname, "preload.cjs"),

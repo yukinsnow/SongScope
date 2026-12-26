@@ -1,0 +1,54 @@
+/* SongScope · Sodaterm palette. Neutral surfaces keep the arrangement in focus.
+   Cyan fill means a primary action; tinted cyan indicates selection. */
+:root {
+  color-scheme: dark;
+  --seam: #131517;
+  --field: #17191b;
+  --bar: #1b1d20;
+  --canvas: #202225;
+  --panel: #25282c;
+  --float: #2a2d32;
+  --raised: #2f3338;
+  --edge: #3b4046;
+  --key: #33383e;
+  --well: #ffffff0e;
+  --hover: #ffffff1a;
+  --divider: #ffffff12;
+  --rule: #ffffff1f;
+  --text: #e6e8ea;
+  --secondary: #c3c7cc;
+  --muted: #a0a6ad;
+  --dim: #7c8289;
+  --accent: #6fcbea;
+  --bright: #7fd2ee;
+  --on-accent: #10212a;
+  --selected: #1f3c48;
+  --wash: #6fcbea24;
+  --warning: #e6b450;
+  --error: #f28b87;
+  --veil: #0c0e10b3;
+  --shadow: 0 0 0 1px var(--seam), 0 12px 32px #0008;
+  --radius: 6px;
+
+  /* Only for tracks with no saved color, in original song order. */
+  --track-0: #7ec789;
+  --track-1: #81b7f4;
+  --track-2: #dda859;
+  --track-3: #bda3ec;
+  --track-4: #f2939f;
+  --track-5: #60c6c5;
+  --track-6: #b7b962;
+  --track-7: #65c0e3;
+  --track-8: #f09977;
+  --track-9: #de9ac7;
+  --track: var(--track-0);
+}
+
+/* Keep the saved swatch on the track edge. Normalize only the musical
+   foreground so even black, white and neon tracks remain distinguishable. */
+.lane, .pianoRoll {
+  --tone: color-mix(in srgb, var(--track) 50%, white);
+}
+@supports (color: oklch(from red .78 min(c, .125) h)) {
+  .lane, .pianoRoll { --tone: oklch(from var(--track) .78 min(c, .125) h); }
+}

@@ -1,4 +1,4 @@
-import { useLayoutEffect, useMemo, useRef, useState } from 'react';
+import { useLayoutEffect, useMemo, useRef, useState, type CSSProperties } from 'react';
 import { t as tr } from '../i18n';
 import type { MeterChange, S1Part } from '../lib/types';
 import { buildBars, formatPosition } from '../lib/timing';
@@ -12,7 +12,7 @@ const isBlack = (pitch: number) => [1, 3, 6, 8, 10].includes(pitch % 12);
 const decimal = (n: number) => Number(n.toFixed(3));
 
 /** Read-only piano roll: semitone rows, exact pitches and arrangement-aware ruler. */
-export default function PianoRoll({ part, meterMap }: { part: S1Part; meterMap: MeterChange[] }) {
+export default function PianoRoll({ part, meterMap, trackStyle }: { part: S1Part; meterMap: MeterChange[]; trackStyle?: CSSProperties }) {
   const notes = useMemo(() => partRelativeNotes(part).filter(n => Number.isInteger(n.pitch) && n.pitch >= 0 && n.pitch <= 127), [part]);
   const [horizontalZoom, setHorizontalZoom] = useState(1);
   const [rowHeight, setRowHeight] = useState(20);
@@ -60,7 +60,7 @@ export default function PianoRoll({ part, meterMap }: { part: S1Part; meterMap: 
   // A trimmed part can start midway through a bar. Always label its left edge.
   if (!marks.some(m => Math.abs(m.beat - origin) < 1e-8)) marks.unshift({ beat: origin, label: formatPosition(origin, bars), bar: true });
   let lastLabel = -Infinity;
-  return <div className="pianoRoll">
+  return <div className="pianoRoll" style={trackStyle}>
     <div className="pianoControls">
       <label>{tr('时间缩放')} <input aria-label={tr('钢琴窗时间缩放')} type="range" min="1" max="8" step="0.5" value={horizontalZoom} onChange={e => setHorizontalZoom(Number(e.target.value))} /></label>
       <label>{tr('音高缩放')} <input aria-label={tr('钢琴窗音高缩放')} type="range" min="14" max="32" step="2" value={rowHeight} onChange={e => setRowHeight(Number(e.target.value))} /></label>
@@ -82,7 +82,7 @@ export default function PianoRoll({ part, meterMap }: { part: S1Part; meterMap: 
             {marks.map(m => <div key={m.beat} className={'pianoGridLine ' + (m.bar ? 'bar' : '')} style={{ left: (m.beat - origin) * scale, height }} />)}
             {notes.map((n, i) => {
               const label = `${pitchName(n.pitch)} · MIDI ${n.pitch} · ${tr('起点')} ${formatPosition(origin + n.start, bars)} · ${tr('时值')} ${decimal(n.length)} · ${tr('力度')} ${n.velocity}`;
-              return <button key={i} className={'pianoNote ' + (selectedNote === i ? 'selected' : '')} data-pitch={n.pitch} aria-label={label} aria-pressed={selectedNote === i} title={label} onClick={() => setSelectedNote(i)} style={{ left: n.start * scale, top: (high - n.pitch) * rowHeight + 2, width: Math.max(3, n.length * scale), height: rowHeight - 3, opacity: 0.55 + n.velocity / 127 * 0.45 }}><span>{pitchName(n.pitch)}</span></button>;
+              return <button key={i} className={'pianoNote ' + (selectedNote === i ? 'selected' : '')} data-pitch={n.pitch} aria-label={label} aria-pressed={selectedNote === i} title={label} onClick={() => setSelectedNote(i)} style={{ left: n.start * scale, top: (high - n.pitch) * rowHeight + 2, width: Math.max(3, n.length * scale), height: rowHeight - 3, opacity: 0.78 + n.velocity / 127 * 0.22 }}><span>{pitchName(n.pitch)}</span></button>;
             })}
             {!notes.length && <span className="pianoEmpty">{tr('此片段没有可显示的音符')}</span>}
           </div>

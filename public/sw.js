@@ -1,4 +1,4 @@
-const CACHE = "songscope-v060";
+const CACHE = "songscope-v060-slate";
 const CORE = ["./", "./index.html", "./manifest.webmanifest", "./icon-192.png", "./icon-512.png", "./apple-touch-icon.png", "./brand/songscope-logo.png"];
 
 self.addEventListener("install", (e) => {
