@@ -11,14 +11,18 @@ export default function ResizablePanel({className, height, onHeight, children}: 
   const minimum=Math.min(180,maximum);
   useLayoutEffect(()=>{
     const node=panel.current!;
+    const workspace=node.parentElement?.querySelector('.workspace');
     const measure=()=>{
-      const workspace=node.parentElement?.querySelector('.workspace');
       // Reserve a visible part of the arrangement, even on small viewports.
       const max=Math.max(60,Math.floor(node.getBoundingClientRect().height+(workspace?.getBoundingClientRect().height||0)-80));
       setMaximum(max);
     };
     const observer=new ResizeObserver(measure);
-    observer.observe(node.parentElement!);measure();
+    observer.observe(node.parentElement!);
+    // Header/toolbar wrapping can change available space without changing
+    // the outer app size (e.g. after mobile fonts finish measuring).
+    if (workspace) observer.observe(workspace);
+    measure();
     return ()=>observer.disconnect();
   },[]);
   const clamp=(value:number)=>Math.round(Math.max(minimum,Math.min(maximum,value)));

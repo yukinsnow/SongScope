@@ -1,4 +1,6 @@
 import type JSZip from "jszip";
+import type { KontaktSlot } from "./kontakt";
+import type { KontaktRoute } from "./kontakt-routing";
 
 export type TrackType =
   | "audio"
@@ -59,6 +61,8 @@ export interface S1Track {
   audioEvents: S1AudioEvent[];
   audioFiles: { clipId: string | null; eventName: string; name: string; path: string | null }[];
   instrument: string | null;
+  /** Per track: several tracks can point to the same rack. */
+  kontaktRoute?: KontaktRoute;
   plugins: PluginRef[];
   inserts: PluginRef[];
   sends: PluginRef[];
@@ -75,6 +79,9 @@ export interface PluginRef {
   preset?: string | null;
   presetPath?: string | null;
   presetNames?: string[];
+  /** Full saved instance, never filtered or mutated by a track's MIDI route. */
+  kontaktSlots?: KontaktSlot[];
+  kontaktPartial?: boolean;
   presetSource?: string | null;
   presetNote?: string;
   /** Set only from a validated NI EncryptionItem, not from a failed decoder. */
@@ -106,6 +113,8 @@ export interface S1Song {
   tracks: S1Track[];
   folders: S1Track[];
   plugins: PluginRef[];
+  /** Individual synth instances without a confirmed track link; omitted by older demos. */
+  unassignedKontakt?: PluginRef[];
   tempo: number | null;
   tempoMap: TempoChange[];
   meterMap: MeterChange[];

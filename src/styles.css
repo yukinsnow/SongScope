@@ -51,3 +51,53 @@
 .compactTracks .lane .trackHeader div>small{display:none}
 .compactTracks .lane .audioClip small{display:none}
 @media(max-width:820px){.arrangeZoom{gap:8px}.arrangeZoom input{width:72px}}
+
+/* Saved Kontakt rack — same channel-strip footprint, detail on demand. */
+.trackHeader div>small{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.unassignedRacks{margin-bottom:24px}
+.unassignedRacks .sectionLabel{margin-bottom:3px;color:#8ed6c5}
+.unassignedRacks .pluginItem>span{overflow-wrap:anywhere}
+.unassignedRacks .rackBadge{margin-top:8px}
+.unassignedRacks .rackBadge small{margin-top:0}
+.rackBadge{padding:0;flex-shrink:0}
+.rackBadge button{display:block;width:100%;padding:7px;text-align:left;background:transparent;border:0;border-radius:0;line-height:1.5;overflow-wrap:anywhere}
+.rackBadge button:hover,.rackBadge button:focus-visible{background:#284251;outline:1px solid #8fd3dc;outline-offset:-1px}
+.rackBadge small{font-size:10px;color:#a3bdcb}
+.rackBadge strong{display:block;font-size:11px;font-weight:550;margin:3px 0 5px}
+.rackBadge span{color:#8ed6c5;font-size:10px;display:block}
+.rackBadge b{float:right}
+.rackDialog{padding:0;border:1px solid #45616e;background:#19242d;color:#e5edf2;border-radius:12px;width:min(590px,94vw);max-width:94vw;max-height:91dvh;box-shadow:0 18px 60px #0007;color-scheme:dark}
+.rackDialog::backdrop{background:#060e15bd}
+.rackBody{display:flex;flex-direction:column;max-height:90dvh;padding:21px;gap:12px;font-size:13px}
+.rackTitleBar,.rackControls,.rackSlotHead,.rackProgramName{display:flex;align-items:center;gap:10px}
+.rackTitleBar{justify-content:space-between}
+.rackTitleBar>div{min-width:0}
+.rackTitleBar h2{font-size:20px;line-height:1.25;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;margin:4px 0 0}
+.rackTitleBar small{font-size:11px;letter-spacing:.05em;color:#99c7cb}
+.rackTitleBar button{border:0;font-size:22px;width:38px;line-height:38px;flex-shrink:0;padding:0}
+.rackControls{flex-wrap:wrap;gap:7px;border-top:1px solid #31444d;padding-top:13px}
+.rackControls strong{flex:auto;font-size:12px;font-weight:500;color:#92deca}
+.rackControls select,.rackControls button,.morePrograms{font:inherit;font-size:12px;color:#dbebee;background:#243842;border:1px solid #425a64;border-radius:6px;padding:7px;min-height:34px;cursor:pointer;max-width:100%}
+.rackControls button:hover,.morePrograms:hover{background:#374c55}
+.rackHint,.rackFoot{font-size:12px;line-height:1.6;color:#afc2cc;margin:0;overflow-wrap:anywhere}
+.rackFoot{color:#acc2ce;font-size:11px}
+.rackList{display:flex;flex-direction:column;gap:9px;min-height:74px;overflow-y:auto;overscroll-behavior:contain;padding:1px 4px 1px 0;margin:0;list-style:none;font-variant-numeric:tabular-nums}
+.rackSlot{background:#23323e;border-radius:7px;padding:12px 14px;border:1px solid #334651;border-left:3px solid #4d6877}
+.rackSlot.rackMatched{border-left-color:#8ed6c5;background:#21383d}
+.rackSlotHead{font-size:12px;color:#abc3cf;flex-wrap:wrap;row-gap:4px}
+.rackSlotHead b{color:#d1e1e8;font-weight:600}
+.rackSlotHead em{font-style:normal;color:#a5f2de;margin-left:auto;font-size:12px}
+.rackProgram{display:grid;grid-template-columns:minmax(0,1fr) 84px 55px;gap:6px;align-items:baseline;padding-top:11px}
+.rackProgram+.rackProgram{border-top:1px solid #abc3cf1f;margin-top:10px}
+.rackProgramName{min-width:0;align-items:baseline;gap:9px}
+.rackProgramName code{color:#a6c7d6;white-space:nowrap;font:11px ui-monospace,monospace}
+.rackProgramName strong{overflow-wrap:anywhere;line-height:1.4;font-size:14px;font-weight:600}
+.rackProgram>span{color:#d3e3ea;text-align:right;font-size:12px}
+.morePrograms{display:block;margin-top:12px;width:100%}
+@media(max-width:550px){
+  .rackBody{padding:15px 13px;gap:10px}.rackTitleBar h2{font-size:17px}
+  .rackControls strong{flex-basis:100%}.rackControls select,.rackControls button{min-height:40px;flex:1 0 auto}
+  .rackSlot{padding:11px}.rackSlotHead{font-size:11px;gap:8px}.rackProgram{grid-template-columns:auto 1fr;gap:6px 16px}
+  .rackProgramName{grid-column:1/-1}.rackProgram>span{text-align:left}.rackProgram>span::before{content:attr(title) '  ';color:#95b0be;font-size:11px}
+}
+@media(max-height:510px){.rackBody{max-height:none;padding:12px;gap:7px}.rackList{overflow:visible;min-height:auto}.rackControls{padding-top:8px}}

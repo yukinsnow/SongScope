@@ -126,8 +126,8 @@ app.whenReady().then(async () => {
         if (!process.env.WEB_URL) assert.deepEqual(network, [], 'local project loading performs no network requests');
         await win.webContents.executeJavaScript(`(()=>{const note=document.querySelector('.pianoNote[data-pitch="60"]');note.click();const view=document.querySelector('.pianoRollViewport');view.scrollTop=Math.max(0,parseFloat(note.style.top)-60);})()`);
         await pause(100);
-        fs.mkdirSync(path.join(root, 'shots'), { recursive: true });
-        fs.writeFileSync(path.join(root, `shots/arrangement-${locale}-${width}.png`), (await win.capturePage()).toPNG());
+        fs.mkdirSync(path.join(root, 'logs'), { recursive: true });
+        fs.writeFileSync(path.join(root, `logs/arrangement-${locale}-${width}.png`), (await win.capturePage()).toPNG());
         console.log(JSON.stringify({ locale, width, audio: audio.clips, notes: piano.notes.length, zoom, layout, network: network.length }));
         win.destroy();
       }

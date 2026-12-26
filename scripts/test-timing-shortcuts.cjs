@@ -31,6 +31,7 @@ app.whenReady().then(async()=>{try{
  assert.match(keyboard.credits,/Github@Yukinsnow/);assert.match(keyboard.credits,/Bilibili@純白/);
  await win.webContents.executeJavaScript("Promise.all([...document.images].map(i=>i.decode().catch(()=>{})))");
  await new Promise(r=>setTimeout(r,300));
- fs.writeFileSync(path.join(__dirname,'../shots/variable-timing.png'),(await win.capturePage()).toPNG());
+ fs.mkdirSync(path.join(__dirname,'../logs'),{recursive:true});
+ fs.writeFileSync(path.join(__dirname,'../logs/variable-timing.png'),(await win.capturePage()).toPNG());
  console.log(JSON.stringify({timing,keyboard},null,2));app.quit();
  }catch(e){console.error(e.stack||e);app.exit(1);}});

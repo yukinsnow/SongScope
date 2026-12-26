@@ -7,7 +7,7 @@ The host's generated `.vstpreset` filename is never treated as a patch name.
 
 | Plugin | Reader | Validation / limits |
 | --- | --- | --- |
-| Kontakt | NI container + occupied program slots; validated empty and encryption flags | Real six-instance project: two names, one empty, three unreadable encrypted states. Not general Kontakt decryption. |
+| Kontakt | NI container + [slots, PC, MIDI and saved mix](kontakt-parser.md#slot-inspector-and-routing-060); validated empty and encryption flags | Real six-instance project: two names, one empty, three unreadable encrypted states. Shared-instance routing is inferred for explicit MIDI fields (synthetic tests); unknowns stay unassigned. Not general Kontakt decryption. |
 | Serum 2 | Explicit XferJson preset metadata | Two real project instances verified. |
 | Generic VST2 | Saved FXP program name | Standard field only, not arbitrary binary strings. |
 | Vital | Root JSON `preset_name` with `synth_version` / `settings`; supported JUCE wrappers | Official source format + synthetic cases, no real Vital Studio One state yet. Nested sample/LFO/wavetable names excluded. |

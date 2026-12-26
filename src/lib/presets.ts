@@ -1,15 +1,24 @@
 import { t as tr } from "../i18n";
 import { extractVendorPresetNames } from "./vendor-presets";
 import { extractVitalPreset } from "./vital-preset";
-import { readKontaktState, type KontaktState } from "./kontakt";
+import { readKontaktState, type KontaktState, type KontaktSlot } from "./kontakt";
 /** Read names from saved state only; never load plugins or resolve external sample paths. */
-export interface PresetDetails { names:string[]; source:string|null; note?:string; encrypted?:boolean; empty?:boolean }
+export interface PresetDetails {
+  names: string[];
+  source: string | null;
+  note?: string;
+  encrypted?: boolean;
+  empty?: boolean;
+  slots?: KontaktSlot[];
+  partial?: boolean;
+}
 const MAX_STATE=32*1024*1024,MAX_TEXT=8*1024*1024;
 const clean=(s:string)=>s.trim().replace(/\0/g,'').slice(0,180);
 const unique=(names:string[])=>[...new Map(names.filter(n=>n&&!/[\u0000-\u001f\ufffd]/.test(n)).map(n=>[n.toLowerCase(),n])).values()].slice(0,64);
 export function kontaktPresetDetails(state: KontaktState): PresetDetails {
   return {
     names:state.names, encrypted:state.encrypted, empty:state.empty,
+    slots: state.slots, partial: state.partial,
     source:state.names.length?tr(state.source==='program'?"Kontakt 已保存音色名称":"Kontakt 音色文件引用"):null,
     note:state.names.length?tr(state.source==='program'?"读取工程保存的音色槽位名称，未运行插件验证":"读取到保存状态中的音色文件名；非运行中插件状态验证"):
       state.encrypted?tr("加密音源无法读取"):state.empty?tr("未加载音源"):tr("保存状态未暴露可识别名称（可能被压缩或使用私有格式）"),

@@ -2,10 +2,34 @@
 const MAX_DECODED = 32 * 1024 * 1024;
 const MAX_TOTAL = 64 * 1024 * 1024;
 const MAX_ITEMS = 20000;
-export interface KontaktState { names: string[]; encrypted: boolean; empty: boolean; source: 'program' | 'files' }
+export interface KontaktProgram {
+  /** MIDI program change, not an assertion that the program is selected. */
+  number: number;
+  name: string;
+  gain: number | null;
+  /** Normalized position: -1 left, +1 right. */
+  pan: number | null;
+}
+export interface KontaktSlot {
+  /** Zero-based position in the saved rack, including gaps. */
+  index: number;
+  /** 0 = Omni, 1..64 = A1..D16. Never substitute Omni for a missing table. */
+  channel: number | null;
+  /** Zero-based Kontakt output index, not a Studio One channel or stereo pair. */
+  output: number | null;
+  programs: KontaktProgram[];
+}
+export interface KontaktState {
+  names: string[];
+  encrypted: boolean;
+  empty: boolean;
+  source: 'program' | 'files';
+  slots?: KontaktSlot[];
+  partial?: boolean;
+}
 type Item = { domain: string; id: number; start: number; end: number };
-type ProgramState = { names: string[]; empty: boolean };
-type BankSummary = { count: number; emptyCount: number; incomplete: boolean };
+type ProgramState = { slots: KontaktSlot[]; empty: boolean; incomplete: boolean };
+type BankSummary = { count: number; emptyCount: number; incomplete: boolean; slots: KontaktSlot[] };
 const invalid = () => new Error('Invalid or unsupported Kontakt state');
 
 /** Strict FastLZ levels 1/2: reject truncated input, bad distances and size mismatches. */
@@ -42,8 +66,8 @@ export function fastLz(src: Uint8Array, expected: number): Uint8Array {
 }
 
 export function readKontaktState(chunks: Uint8Array[]): KontaktState | null {
-  const names = new Set<string>(), programs = new Set<string>();
-  const banks: BankSummary = { count: 0, emptyCount: 0, incomplete: false };
+  const names = new Set<string>();
+  const banks: BankSummary = { count: 0, emptyCount: 0, incomplete: false, slots: [] };
   let encrypted = false, recognized = false, total = 0, items = 0;
   const visit = (data: Uint8Array, start: number, end: number, depth: number): number => {
     if (depth > 32 || ++items > MAX_ITEMS || start + 48 > end) throw invalid();
@@ -90,7 +114,7 @@ export function readKontaktState(chunks: Uint8Array[]): KontaktState | null {
         }
       }
       // Instrument path records are read below, never by harvesting script strings.
-      if (!collectInstrumentPaths(data.subarray(item.start, item.end), item, names, programs, banks)) banks.incomplete = true;
+      if (!collectInstrumentPaths(data.subarray(item.start, item.end), item, names, banks)) banks.incomplete = true;
     }
     if (dataEnd + 8 > frameEnd || u32(dataEnd) !== 1) throw invalid();
     const count = u32(dataEnd + 4);
@@ -110,11 +134,18 @@ export function readKontaktState(chunks: Uint8Array[]): KontaktState | null {
   }
   // Absence of a name is not evidence of an empty rack. Require a fully parsed
   // BANK with a zero occupied-slot bitmap, and no opaque/encrypted bank content.
-  const empty = !encrypted && !banks.incomplete && banks.count > 0 && banks.emptyCount === banks.count && !names.size && !programs.size;
-  return recognized ? { names: [...(programs.size ? programs : names)].slice(0, 64), encrypted, empty, source: programs.size ? 'program' : 'files' } : null;
+  if (!recognized) return null;
+  const slots = banks.slots;
+  const empty = !encrypted && !banks.incomplete && banks.count > 0 && banks.emptyCount === banks.count && !names.size && !slots.length;
+  if (!slots.length) return { names: [...names], encrypted, empty, source: 'files' };
+  // Keep the old display summary bounded. The rack, not this flattened list,
+  // owns program numbers and slot identity (including repeated names).
+  const summary = slots.flatMap(slot => slot.programs.map(p => p.name)).slice(0, 64);
+  return { names: summary, slots, encrypted, empty, source: 'program',
+    partial: encrypted || banks.incomplete || banks.count !== 1 };
 }
 
-function collectInstrumentPaths(data: Uint8Array, item: Item, names: Set<string>, programs: Set<string>, banks: BankSummary) {
+function collectInstrumentPaths(data: Uint8Array, item: Item, names: Set<string>, banks: BankSummary) {
   if (item.domain !== 'DSIN' || item.id !== 109) return true;
   if (data.length < 28) return false;
   const view = new DataView(data.buffer, data.byteOffset, data.byteLength);
@@ -145,7 +176,10 @@ function collectInstrumentPaths(data: Uint8Array, item: Item, names: Set<string>
     banks.count++;
     if (!bank) { banks.incomplete = true; continue; }
     if (bank.empty) banks.emptyCount++;
-    for (const name of bank.names) if (programs.size < 64) programs.add(name);
+    banks.incomplete ||= bank.incomplete;
+    // Independent banks can reuse slot indices. Do not merge them into a
+    // fictitious rack or claim a track match when more than one was present.
+    if (!banks.slots.length && bank.slots.length) banks.slots = bank.slots;
   }
   return true;
 }
@@ -154,9 +188,10 @@ function collectInstrumentPaths(data: Uint8Array, item: Item, names: Set<string>
 function loadedPrograms(data: Uint8Array, start: number, end: number): ProgramState | null {
   const view = new DataView(data.buffer, data.byteOffset, data.byteLength);
   type Block = { id: number; start: number; end: number };
-  type Structure = { publicStart: number; publicEnd: number; children: Block[]; end: number };
+  type Structure = { version: number; privateStart: number; privateSize: number; publicStart: number; publicEnd: number; children: Block[]; end: number };
   let work = 0;
-  const need = (p: number, n: number, limit: number) => { if (p < start || p + n > limit || ++work > MAX_ITEMS) throw invalid(); };
+  const need = (p: number, n: number, limit: number) => { if (p < start || p + n > limit || ++work > MAX_ITEMS * 8) throw invalid(); };
+  const u16 = (p: number, limit: number) => { need(p, 2, limit); return view.getUint16(p, true); };
   const u32 = (p: number, limit: number) => { need(p, 4, limit); return view.getUint32(p, true); };
   const blocks = (p: number, limit: number): Block[] => {
     const result: Block[] = [];
@@ -170,49 +205,83 @@ function loadedPrograms(data: Uint8Array, start: number, end: number): ProgramSt
   const structure = (p: number, limit: number): Structure => {
     need(p, 3, limit);
     if (data[p] !== 1) throw invalid();
+    const version = u16(p + 1, limit);
     p += 3;
-    const privateSize = u32(p, limit); p += 4; need(p, privateSize, limit); p += privateSize;
+    const privateSize = u32(p, limit), privateStart = p + 4;
+    p = privateStart; need(p, privateSize, limit); p += privateSize;
     const publicSize = u32(p, limit); p += 4; need(p, publicSize, limit);
     const publicStart = p; p += publicSize;
     const childSize = u32(p, limit); p += 4; need(p, childSize, limit);
-    return { publicStart, publicEnd: publicStart + publicSize, children: blocks(p, p + childSize), end: p + childSize };
+    return { version, privateStart, privateSize, publicStart, publicEnd: publicStart + publicSize, children: blocks(p, p + childSize), end: p + childSize };
+  };
+  const decoder = new TextDecoder('utf-16le', { fatal: true });
+  const readPrograms = (list: Block): KontaktProgram[] => {
+    // The first four bytes are NOT a u32: count:u16, then one u16 PC
+    // immediately before EACH program's self-delimiting structure.
+    const count = u16(list.start, list.end);
+    if (!count || count > 128) throw invalid();
+    const seen = new Set<number>(), programs: KontaktProgram[] = [];
+    let p = list.start + 2;
+    for (let i = 0; i < count; i++) {
+      const number = u16(p, list.end);
+      if (number > 127 || seen.has(number)) throw invalid();
+      seen.add(number);
+      const program = structure(p + 2, list.end); p = program.end;
+      const length = u32(program.publicStart, program.publicEnd);
+      if (length < 1 || length > 180) throw invalid();
+      const from = program.publicStart + 4, after = from + length * 2;
+      need(from, length * 2, program.publicEnd);
+      const name = decoder.decode(data.subarray(from, after)).trim();
+      if (!name || /[\u0000-\u001f\ufffd]/.test(name)) throw invalid();
+      let gain: number | null = null, pan: number | null = null;
+      // Only the measured Kontakt 8 public record. Unknown versions still
+      // have useful names, but no guessed default mix values.
+      if (program.version === 181 && after + 21 <= program.publicEnd) {
+        const g = view.getFloat32(after + 9, true), x = view.getFloat32(after + 13, true);
+        if (Number.isFinite(g) && g >= 0 && g <= 16) gain = g;
+        if (Number.isFinite(x) && Math.abs(x) <= 1) pan = x;
+      }
+      programs.push({ number, name, gain, pan });
+    }
+    if (p !== list.end) throw invalid();
+    return programs;
   };
   try {
-    const bank = structure(start, end), names: string[] = [];
+    const bank = structure(start, end);
     if (bank.end !== end) return null;
-    const slotLists = bank.children.filter(c => c.id === 0x37);
-    if (slotLists.length !== 1) return null;
-    let empty = false;
-    for (const slotList of slotLists) {
-      need(slotList.start, 8, slotList.end);
-      const occupied = view.getBigUint64(slotList.start, true);
-      const containers = blocks(slotList.start + 8, slotList.end);
-      empty = occupied === 0n && containers.length === 0;
-      let index = 0;
-      for (let slot = 0; slot < 64; slot++) {
-        if (!(occupied & (1n << BigInt(slot)))) continue;
-        const block = containers[index++];
-        if (!block || block.id !== 0x29) return null;
+    const lists = bank.children.filter(c => c.id === 0x37);
+    if (lists.length !== 1) return null;
+    const list = lists[0];
+    need(list.start, 8, list.end);
+    const occupied = view.getBigUint64(list.start, true);
+    const containers = blocks(list.start + 8, list.end);
+    const tables = bank.children.filter(c => c.id === 0x48);
+    const table = tables.length === 1 ? tables[0] : null;
+    const stride = table ? (table.end - table.start) / 64 : 0;
+    const slots: KontaktSlot[] = [];
+    let next = 0, incomplete = false;
+    for (let index = 0; index < 64; index++) {
+      if (!(occupied & (1n << BigInt(index)))) continue;
+      const block = containers[next++];
+      if (!block || block.id !== 0x29) return null;
+      // A corrupt slot is skippable only after its outer boundary and the
+      // occupancy bitmap have been verified. Never scan for a new boundary.
+      try {
         const container = structure(block.start, block.end);
-        if (container.end !== block.end) return null;
-        for (const list of container.children.filter(c => c.id === 0x36)) {
-          const count = u32(list.start, list.end); let p = list.start + 4;
-          if (count > 128) return null;
-          for (let i = 0; i < count; i++) {
-            const program = structure(p, list.end); p = program.end;
-            const length = u32(program.publicStart, program.publicEnd);
-            if (length < 1 || length > 180) return null;
-            need(program.publicStart + 4, length * 2, program.publicEnd);
-            const name = new TextDecoder('utf-16le', { fatal: true }).decode(data.subarray(program.publicStart + 4, program.publicStart + 4 + length * 2)).trim();
-            if (!name || /[\u0000-\u001f\ufffd]/.test(name)) return null;
-            names.push(name);
-          }
-          if (p !== list.end) return null;
-        }
-      }
-      if (index !== containers.length) return null;
+        const programLists = container.children.filter(c => c.id === 0x36);
+        if (container.end !== block.end || programLists.length !== 1) throw invalid();
+        const programs = readPrograms(programLists[0]);
+        const channel = table && (stride === 24 || stride === 28)
+          ? u16(table.start + index * stride, table.end) : null;
+        const output = container.version === 81 && container.privateSize === 18
+          ? u16(container.privateStart + 14, container.privateStart + 18) : null;
+        slots.push({ index, programs,
+          channel: channel !== null && channel <= 64 ? channel : null,
+          output: output !== null && output < 128 ? output : null });
+      } catch { incomplete = true; }
     }
-    return { names: names.slice(0, 64), empty };
+    if (next !== containers.length) return null;
+    return { slots, empty: occupied === 0n, incomplete };
   } catch { return null; }
 }
 

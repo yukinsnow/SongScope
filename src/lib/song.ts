@@ -6,6 +6,7 @@ import {
   parseXml, s1Color, xid,
 } from "./xml";
 import { extractSavedPreset } from "./preset-worker";
+import { matchKontakt, readMidiDestination } from "./kontakt-routing";
 import { readTimeMaps } from "./timing";
 import { decodeMusicx } from "./musicx";
 import { readAudioEvents } from "./audio";
@@ -155,28 +156,41 @@ export async function readSong(fileName: string, data: ArrayBuffer): Promise<S1S
     if(size&&size>32*1024*1024){p.presetNote=tr("插件状态超过 32MB，未提取预设");continue;}
     try{
       const result=await extractSavedPreset(await file.async("uint8array"),p.name);
-      p.presetNames=result.names;p.preset=result.names[0]??null;p.presetSource=result.source;p.presetNote=result.note;p.presetEncrypted=result.encrypted;p.presetEmpty=result.empty;
+      p.presetNames = result.names;
+      p.preset = result.slots && (result.partial || result.slots.length !== 1 || result.slots[0].programs.length !== 1)
+        ? null : result.names[0] ?? null;
+      p.presetSource = result.source;
+      p.presetNote = result.note;
+      p.presetEncrypted = result.encrypted;
+      p.presetEmpty = result.empty;
+      if (result.slots) {
+        p.kontaktSlots = result.slots;
+        p.kontaktPartial = result.partial;
+      }
     }catch{p.presetNote=tr("无法读取插件状态文件");}
   }
   const channelEffects = readChannelEffects(xmlDocs["Devices/audiomixer.xml"]);
   const channels = readMusicChannels(xmlDocs["Devices/musictrackdevice.xml"]);
 
   for (const t of tracks) {
-    const ch = channels.find((c) => c.uid && c.uid === t.channelId);
-    let entry: InstrumentEntry | null = null;
-    // MIDI destination is the synth instance ID even when its mixer channel
-    // has been renamed. Do not map every identical plugin name to instance 1.
-    if (ch?.destinationObjectID) {
-      entry = instruments.find(i => i.uniqueId === ch.destinationObjectID) ?? null;
+    const ch = only(channels.filter(c => c.uid && c.uid === t.channelId));
+    // Never bind an ambiguous ID/name to the first instance. Audio returns
+    // can be renamed or shared, so the MIDI destination takes precedence.
+    const target = ch?.destinationObjectID;
+    const direct = target ? only(instruments.filter(i => i.uniqueId === target)) : null;
+    let entry = direct;
+    const output = ch?.instrumentOutObjectID;
+    if (!entry && !ch?.ambiguous && !target && output) {
+      entry = only(instruments.filter(i => i.uniqueId === output || i.channelIds.includes(output)));
     }
-    if (!entry && ch?.instrumentOutObjectID) {
-      entry = instruments.find((i) => i.uniqueId === ch.instrumentOutObjectID || i.channelIds.includes(ch.instrumentOutObjectID!)) ?? null;
+    if (!entry && !ch?.ambiguous && !target && t.channelId) {
+      entry = only(instruments.filter(i => i.uniqueId === t.channelId));
     }
-    if (!entry && ch?.instrumentOutName) {
-      entry = instruments.find((i) => i.plugin.name.toLowerCase() === ch.instrumentOutName!.toLowerCase()) ?? null;
-    }
-    if (!entry && t.channelId) {
-      entry = instruments.find((i) => i.uniqueId === t.channelId) ?? null;
+    // Keep legacy name-only discovery for other instruments. A friendly
+    // name alone is not evidence that this particular Kontakt rack is here.
+    if (!entry && !ch?.ambiguous && ch?.instrumentOutName) {
+      const name = ch.instrumentOutName.toLowerCase();
+      if (!name.includes('kontakt')) entry = only(instruments.filter(i => i.plugin.name.toLowerCase() === name));
     }
     const savedInstrument = !entry && !ch?.instrumentOutName ? transformed.get(t) : undefined;
     t.instrument = entry?.plugin.name ?? ch?.instrumentOutName ?? savedInstrument?.name ?? null;
@@ -186,6 +200,11 @@ export async function readSong(fileName: string, data: ArrayBuffer): Promise<S1S
       t.plugins.push({ name: ch.instrumentOutName, format: "instrument", preset: null });
     }
     else if (savedInstrument) t.plugins.push(savedInstrument);
+    const rack = entry?.plugin ?? savedInstrument;
+    if (rack?.kontaktSlots) {
+      const source = savedInstrument ? 'archive' : direct && t.type === 'instrument' ? 'destination' : 'rack';
+      t.kontaktRoute = matchKontakt(rack.kontaktSlots, source, ch?.midiChannel ?? null, rack.kontaktPartial);
+    }
     const fx = t.channelId ? channelEffects.get(t.channelId) : undefined;
     if (fx) t.plugins.push(...fx);
     const mixerId = ch?.instrumentOutObjectID || t.channelId;
@@ -218,6 +237,11 @@ export async function readSong(fileName: string, data: ArrayBuffer): Promise<S1S
       if (ci.name) extras.push({ ...ci, format: "unknown", preset: null } as PluginRef);
     }
   }
+  // Preserve per-instance identity independently of the plugin catalogue. A
+  // same-name placeholder or an archived transform is not a link to this rack.
+  const linked = new Set(tracks.flatMap(t => t.plugins));
+  const unassignedKontakt = instruments.map(i => i.plugin)
+    .filter(p => /kontakt/i.test(p.name) && !linked.has(p));
   const plugins = dedupePlugins([
     ...instruments.map((i) => i.plugin),
     ...transformed.values(),
@@ -234,6 +258,7 @@ export async function readSong(fileName: string, data: ArrayBuffer): Promise<S1S
     tracks,
     folders: tracks.filter((t) => t.type === "folder"),
     plugins,
+    unassignedKontakt,
     tempo,
     timeSignature,
     tempoMap, meterMap,
@@ -428,24 +453,34 @@ function readTransformedInstrument(track: Element): PluginRef | null {
     presetPath: path, savedBeforeTransform: true };
 }
 
+function only<T>(values: T[]): T | null {
+  return values.length === 1 ? values[0] : null;
+}
+
 interface MusicChannel {
   uid: string | null;
   instrumentOutName: string | null;
   instrumentOutObjectID: string | null;
   destinationObjectID: string | null;
+  ambiguous: boolean;
+  midiChannel: number | null;
 }
 
 function readMusicChannels(doc: Document | undefined): MusicChannel[] {
   if (!doc) return [];
   return Array.from(doc.getElementsByTagName("MusicTrackChannel")).map((el) => {
-    const uid = attr(kids(el).find((k) => k.tagName === "UID" && xid(k) === "uniqueID"), "uid");
-    const out = kids(el).find((k) => k.tagName === "Connection" && xid(k) === "instrumentOut");
-    const destination = kids(el).find(k => k.tagName === "Connection" && xid(k) === "destination");
+    const fields = kids(el);
+    const uid = attr(only(fields.filter(k => k.tagName === "UID" && xid(k) === "uniqueID")), "uid");
+    const out = only(fields.filter(k => k.tagName === "Connection" && xid(k) === "instrumentOut"));
+    const destinations = fields.filter(k => k.tagName === "Connection" && xid(k) === "destination");
+    const destination = only(destinations);
     return {
       uid,
       instrumentOutName: attr(out, "friendlyName"),
       instrumentOutObjectID: attr(out, "objectID")?.split("/")[0] ?? null,
       destinationObjectID: attr(destination, "objectID")?.split("/")[0] ?? null,
+      ambiguous: destinations.length > 1,
+      midiChannel: destination ? readMidiDestination(el, destination) : null,
     };
   });
 }
