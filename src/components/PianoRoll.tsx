@@ -15,7 +15,7 @@ const decimal = (n: number) => Number(n.toFixed(3));
 export default function PianoRoll({ part, meterMap, trackStyle }: { part: S1Part; meterMap: MeterChange[]; trackStyle?: CSSProperties }) {
   const notes = useMemo(() => partRelativeNotes(part).filter(n => Number.isInteger(n.pitch) && n.pitch >= 0 && n.pitch <= 127), [part]);
   const [horizontalZoom, setHorizontalZoom] = useState(1);
-  const [rowHeight, setRowHeight] = useState(20);
+  const [rowHeight, setRowHeight] = useState(() => window.innerWidth < 590 ? 16 : 20);
   const [fullRange, setFullRange] = useState(false);
   const [selectedNote, setSelectedNote] = useState<number | null>(null);
   const [viewportWidth, setViewportWidth] = useState(700);
@@ -25,9 +25,13 @@ export default function PianoRoll({ part, meterMap, trackStyle }: { part: S1Part
   const bars = useMemo(() => buildBars(meterMap, origin + length), [meterMap, origin, length]);
   const gridWidth = Math.max(viewportWidth - KEY_WIDTH - 2, length * 18) * horizontalZoom;
   const scale = gridWidth / Math.max(length, 0.001);
-  const pitches = notes.map(n => n.pitch);
-  const low = fullRange ? 0 : Math.max(0, Math.floor(((pitches.length ? Math.min(...pitches) : 60) - 2) / 12) * 12);
-  const high = fullRange ? 127 : Math.min(127, Math.ceil(((pitches.length ? Math.max(...pitches) : 60) + 3) / 12) * 12 - 1);
+  const [minPitch, maxPitch] = useMemo(() => {
+    let min = 127, max = 0;
+    for (const { pitch } of notes) { min = Math.min(min, pitch); max = Math.max(max, pitch); }
+    return notes.length ? [min, max] : [60, 60];
+  }, [notes]);
+  const low = fullRange ? 0 : Math.max(0, Math.floor((minPitch - 2) / 12) * 12);
+  const high = fullRange ? 127 : Math.min(127, Math.ceil((maxPitch + 3) / 12) * 12 - 1);
   const rows = Array.from({ length: high - low + 1 }, (_, i) => high - i);
   const height = rows.length * rowHeight;
   const selected = selectedNote === null ? null : notes[selectedNote];
@@ -42,9 +46,13 @@ export default function PianoRoll({ part, meterMap, trackStyle }: { part: S1Part
   useLayoutEffect(() => {
     const el = viewport.current;
     if (!el) return;
-    const center = notes[0]?.pitch ?? 60;
+    // Prefer the middle of the range without ever losing the first note.
+    const middle = (minPitch + maxPitch) / 2;
+    const first = notes[0]?.pitch ?? 60;
+    const margin = Math.max(0, (el.clientHeight - 25) / rowHeight / 2 - 1.5);
+    const center = Math.max(first - margin, Math.min(first + margin, middle));
     el.scrollTop = Math.max(0, (high - center + 0.5) * rowHeight - (el.clientHeight - 25) / 2);
-  }, [part, fullRange, rowHeight, high]);
+  }, [notes, fullRange, rowHeight, high, minPitch, maxPitch]);
 
   const marks: { beat: number; label: string; bar: boolean }[] = [];
   for (const [barIndex, b] of bars.entries()) {

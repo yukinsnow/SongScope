@@ -1,0 +1,25 @@
+[package]
+name = "songscope"
+version = "0.6.0"
+description = "SongScope — offline Studio One / Fender Studio Pro project viewer"
+edition = "2021"
+rust-version = "1.94"
+license = "MIT"
+
+[build-dependencies]
+tauri-build = { version = "2.8.1", features = [] }
+
+[dependencies]
+tauri = { version = "2.13.1", default-features = false, features = ["wry", "compression", "common-controls-v6"] }
+tauri-plugin-dialog = "2.9.0"
+open = "5"
+percent-encoding = "2"
+tempfile = "3"
+
+[features]
+custom-protocol = ["tauri/custom-protocol"]
+
+[profile.release]
+strip = true
+panic = "abort"
+opt-level = "s"

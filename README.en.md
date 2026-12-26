@@ -72,25 +72,35 @@ ZIP projects containing `Song/song.xml`, `Song/mediapool.xml` and `.musicx` are 
 
 ## Development & packaging
 
-Node.js 20+ (22 recommended), npm; graphical Electron requires a desktop or Xvfb.
+The website/PWA works independently of the native shell. For a quick look at a project, just use the web app. Both builds share the local parser and Sodaterm-inspired Slate palette. Only uncolored tracks receive fallback swatches. Web development needs Node.js 20+ (22 recommended) and npm, not Rust.
 
 ```bash
 npm ci
-npm run dev
-npm run build
-npm start
-npm run dist:win
-npm run dist:mac
-npm run dist:linux
+npm run dev            # browser development
+npm run build          # web + PWA → dist/
+npm run build:desktop  # frontend only → dist-desktop/, no PWA or galleries
 ```
 
-Packages are written to `release/`: Windows x64 ZIP, Linux x64/ARM64 AppImage and macOS Intel/Apple Silicon DMG (five desktop files). The `dist:*` scripts use these same targets. macOS builds require macOS. [GitHub Actions](.github/workflows/build.yml) builds Windows x64, Linux x64/ARM64 and macOS Intel/Apple Silicon; tagged builds attach artifacts to public Releases.
+Tauri 2 embeds the app assets and uses the existing system engine: WebView2 on Windows, WKWebView on macOS 13+, WebKitGTK 4.1 and GTK 3 on Linux. No browser is bundled. The Windows installer skips WebView2 installation. Desktop file dialogs pass only a basename and bytes to the viewer; export to a new name, never over an existing file. HTML drag-and-drop is preserved. Only the two credit links can open in the system browser.
+
+For native development, install stable Rust and the [Tauri prerequisites](https://v2.tauri.app/start/prerequisites/) for your OS, then run the matching command:
 
 ```bash
-xvfb-run -a npx electron --no-sandbox scripts/test-demo.cjs
-xvfb-run -a npx electron --no-sandbox scripts/test-i18n-audio.cjs
-xvfb-run -a npx electron --no-sandbox scripts/test-timing-shortcuts.cjs
-xvfb-run -a npx electron --no-sandbox scripts/test-presets.cjs
+npm start           # Tauri development window
+npm run dist:win    # NSIS .exe
+npm run dist:mac    # .dmg
+npm run dist:linux  # .deb
+```
+
+Native outputs: `src-tauri/target/release/bundle/` (insert the target triple after `target/` when cross-compiling). [CI](.github/workflows/build.yml) targets Windows x64, Linux x64/ARM64, and macOS Intel/Apple Silicon. Manual builds produce artifacts; version tags attach installers to the matching GitHub Release.
+
+After building both frontends, install the development-only test browser. Neither desktop nor web deployment includes Playwright or its Chromium shell. The default suite uses isolated browser contexts, local assets, synthetic fixtures and the curated example only.
+
+```bash
+npx playwright-core install --only-shell chromium
+npm test
+# With the native prerequisites:
+cargo test --locked --manifest-path src-tauri/Cargo.toml
 ```
 
 Tests cover bilingual UI, local-only project loading, audio references, MIDI exclusion, timing maps, MIDI round-trips, shortcuts and preset metadata. Private test project originals are not distributed. The homepage example contains only curated display data from a separately authorized demonstration project.
@@ -99,19 +109,19 @@ To regenerate an authorized example, build first, run the snapshot tool with the
 
 ```bash
 npm run build
-xvfb-run -a npx electron --no-sandbox scripts/make-demo.cjs /path/to/demo.song
+node scripts/make-demo.cjs /path/to/demo.song
 npm run build
 ```
 
 ## Deployment & source layout
 
-Cloudflare Pages project `songscope-web` is connected directly to public repository `yukinsnow/SongScope`. Pushing `main` triggers `npm run build`, output `dist/`, using Node 22 and `ELECTRON_SKIP_BINARY_DOWNLOAD=1`. No manual dist uploads. The historical `songscope.pages.dev` direct-upload project is no longer updated.
+Cloudflare Pages project `songscope-web` is connected directly to public repository `yukinsnow/SongScope`. Pushing `main` triggers `npm run build`, output `dist/`, using Node 22. No manual dist uploads. The historical `songscope.pages.dev` direct-upload project is no longer updated.
 
 - `src/App.tsx`: viewer and MIDI export UI; `src/i18n.ts`: UI translations and locale detection.
 - `src/lib/song.ts`: ZIP/XML, media references and plugin routing.
 - `src/lib/musicx.ts`, `timing.ts`, `presets.ts`, `midi.ts`: note decoding, tempo/meter, saved presets and MIDI export.
 - `src/lib/demo.ts`, `src/data/`: preview-only example loader, display data and cover.
-- `electron/`: desktop file bridge; `public/`: PWA and branding; `build/`: platform icons.
+- `src-tauri/`, `src/desktop.ts`: native window and file bridge; `public/`: PWA and branding; `build/`: platform icons.
 - `scripts/`, `fixtures/`: verification and synthetic samples.
 
 ## Credits & branding

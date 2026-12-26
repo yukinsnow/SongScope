@@ -1,20 +1,19 @@
 // Build a display-only snapshot from an owner-supplied .song. Never copy its ZIP,
 // XML, plugin states, media pool or local paths into the distributed application.
 // Run npm run build first: the reader must use the real, built Kontakt worker.
-// Usage: xvfb-run -a npx electron --no-sandbox scripts/make-demo.cjs /path/to/song
-const { app, BrowserWindow } = require('electron');
+// Usage: node scripts/make-demo.cjs /path/to/song
+const { runBrowser, newPage, loadApp } = require('./browser.cjs');
 const fs = require('node:fs'), path = require('node:path');
-app.disableHardwareAcceleration();
 const root = path.resolve(__dirname, '..');
-app.whenReady().then(async () => {
+runBrowser(async () => {
   try {
     const source = process.argv.at(-1);
     if (!source || source.endsWith('.cjs')) throw Error('Pass an owner-supplied .song file');
-    const win = new BrowserWindow({ show: false, webPreferences: { backgroundThrottling: false } });
-    await win.loadFile(path.join(root, 'dist/index.html'));
-    if (!await win.webContents.executeJavaScript('!!window.__s1?.readSong')) throw Error('Build the app before generating the demo');
+    const win = await newPage();
+    await loadApp(win);
+    if (!await win.evaluate('!!window.__s1?.readSong')) throw Error('Build the app before generating the demo');
     const b64 = fs.readFileSync(source).toString('base64');
-    const result = await win.webContents.executeJavaScript(`(async()=>{
+    const result = await win.evaluate(`(async()=>{
       const bytes=Uint8Array.from(atob('${b64}'),c=>c.charCodeAt(0));
       const s=await window.__s1.readSong('夏夜绮想演示用.song',bytes.buffer);
       const kontakt=s.tracks.flatMap(t=>t.plugins.filter(p=>p.format==='instrument'&&/kontakt/i.test(p.name)).map(p=>({track:t.name,names:p.presetNames,encrypted:p.presetEncrypted,empty:p.presetEmpty,note:p.presetNote})));
@@ -36,6 +35,6 @@ app.whenReady().then(async () => {
     if (!result.artwork?.startsWith('data:image/png;base64,')) throw Error('Expected PNG cover');
     fs.writeFileSync(path.join(dir, 'demo-cover.png'), Buffer.from(result.artwork.split(',')[1], 'base64'));
     console.log(JSON.stringify({kontakt:result.kontakt,tracks:result.snapshot.tracks.length,parts:result.snapshot.tracks.reduce((n,t)=>n+t.parts.length,0),audioEvents:result.snapshot.tracks.reduce((n,t)=>n+t.audioEvents.length,0),jsonBytes:fs.statSync(path.join(dir,'demo-song.json')).size}));
-    app.quit();
-  } catch (e) { console.error(e); app.exit(1); }
+
+  } catch (e) { console.error(e); process.exitCode = 1; }
 });

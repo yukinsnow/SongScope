@@ -1,6 +1,11 @@
 // UI strings only: never translate project content, plugin names or media paths.
 export const language = (navigator.languages?.[0] || navigator.language || 'en').toLowerCase().startsWith('zh') ? 'zh' : 'en';
 const english: Record<string,string> = {
+ "文件已存在，请另取文件名。": "The file already exists. Choose a new name.",
+ "请保留导出文件的扩展名。": "Keep the original export extension.",
+ "无法保存文件，请检查目标文件夹权限。": "Cannot save the file. Check folder permissions.",
+ "无法打开工程，请检查文件和读取权限。": "Cannot open the project. Check the file and read permissions.",
+ "无法打开浏览器。": "Could not open the browser.",
  "横向缩放": "Horizontal zoom",
  "轨道高度": "Track height",
  "重置高度": "Reset height",

@@ -1,0 +1,37 @@
+{
+  "$schema": "../node_modules/@tauri-apps/cli/config.schema.json",
+  "productName": "SongScope",
+  "version": "../package.json",
+  "identifier": "com.xiaobing.s1toolbox",
+  "build": {
+    "beforeDevCommand": "npm run dev -- --mode desktop --host 127.0.0.1 --strictPort",
+    "devUrl": "http://127.0.0.1:5199",
+    "beforeBuildCommand": "npm run build:desktop",
+    "frontendDist": "../dist-desktop"
+  },
+  "app": {
+    "windows": [{
+      "label": "main",
+      "create": false,
+      "title": "SongScope",
+      "width": 1280,
+      "height": 840,
+      "minWidth": 960,
+      "minHeight": 620,
+      "backgroundColor": "#1b1d20",
+      "dragDropEnabled": false
+    }],
+    "security": {
+      "capabilities": ["desktop"],
+      "csp": "default-src 'self'; connect-src 'self' ipc: http://ipc.localhost; img-src 'self' data: blob:; style-src 'self' 'unsafe-inline'; script-src 'self'; worker-src 'self' blob:; object-src 'none'; frame-src 'none'; base-uri 'none'; form-action 'none'"
+    }
+  },
+  "bundle": {
+    "active": true,
+    "targets": ["nsis", "dmg", "deb"],
+    "category": "Music",
+    "icon": ["../build/icon.png", "../build/icon.ico", "../build/icon.icns"],
+    "windows": { "webviewInstallMode": { "type": "skip" } },
+    "macOS": { "minimumSystemVersion": "13.0" }
+  }
+}

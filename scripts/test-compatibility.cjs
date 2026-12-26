@@ -1,12 +1,11 @@
 // Browser format tests, without invoking any DAW or sending project data off-device.
-const {app,BrowserWindow}=require('electron');
+const { runBrowser, newPage } = require('./browser.cjs');
 const fs=require('fs'),path=require('path'),assert=require('assert/strict'),esbuild=require('esbuild');
-app.disableHardwareAcceleration();
-app.whenReady().then(async()=>{try{
- const win=new BrowserWindow({show:false});await win.loadURL('about:blank');
+runBrowser(async()=>{try{
+ const win=await newPage();
  const bundle=esbuild.buildSync({stdin:{contents:"export {analyzeCompatibility,exportCompatibleSong} from './src/lib/compatibility';export {default as JSZip} from 'jszip';",resolveDir:process.cwd()},bundle:true,write:false,format:'iife',globalName:'CompatibilityTest',platform:'browser'}).outputFiles[0].text;
- await win.webContents.executeJavaScript(bundle);
- const result=await win.webContents.executeJavaScript(`(async()=>{
+ await win.addScriptTag({ content: bundle });
+ const result=await win.evaluate(`(async()=>{
   const {JSZip,analyzeCompatibility:analyze,exportCompatibleSong:convert}=CompatibilityTest;
   const meta=(generator='Studio Pro/8.2.0.114903',format='9')=>'<MetaInformation><Attribute value="'+generator+'" id="Document:Generator"/><Attribute value="'+format+'" id="Document:FormatVersion"/></MetaInformation>';
   const fixture=async(generator,format)=>{const zip=new JSZip();zip.file('metainfo.xml',meta(generator,format));zip.file('Song/song.xml','<Song><Attributes x:id="Root" secret="keep"><Note><![CDATA[version9 Pro EQ text]]></Note></Attributes></Song>');zip.file('opaque.vstpreset',new Uint8Array([0,255,1,55]));return {zip,fileName:'private.song'};};
@@ -57,10 +56,10 @@ app.whenReady().then(async()=>{try{
   return {blocks,negativeEq,matrix,blockers5,output:out.fileName,changed:out.report.changedEntries,warnings:out.report.warnings.length};
  })()`);
  assert(result.blocks.length>=10);assert.equal(result.warnings,5);console.log('PASS synthetic source/version/format guards: '+JSON.stringify(result));
- const real=['/tmp/s1real/song.zip',...(fs.existsSync('/home/ubuntu/.openclaw/media/inbound')?fs.readdirSync('/home/ubuntu/.openclaw/media/inbound'):[]).filter(n=>n.includes('5a018938')).map(n=>path.join('/home/ubuntu/.openclaw/media/inbound',n))].filter(n=>fs.existsSync(n));
+ const real=[process.env.SAMPLE_81, process.env.SAMPLE_82].filter(Boolean);
  for(const p of real){
   const b64=fs.readFileSync(p).toString('base64');
-  const checked=await win.webContents.executeJavaScript(`(async()=>{
+  const checked=await win.evaluate(`(async()=>{
    const {JSZip,analyzeCompatibility:analyze,exportCompatibleSong:convert}=CompatibilityTest;
    const source=await JSZip.loadAsync(Uint8Array.from(atob('${b64}'),c=>c.charCodeAt(0))),song={zip:source,fileName:'private.song'};
    const originals=new Map();for(const e of Object.values(source.files).filter(e=>!e.dir))originals.set(e.name,await e.async('uint8array'));
@@ -95,8 +94,8 @@ app.whenReady().then(async()=>{try{
    }
    return reports;
   })()`);
-  if(p.includes('/tmp/s1real')){assert.equal(checked[1].audio,783);assert.equal(checked[1].midi,70);}
+  if(p===process.env.SAMPLE_81){assert.equal(checked[1].audio,783);assert.equal(checked[1].midi,70);}
   console.log('PASS real local archive '+path.basename(p)+': '+JSON.stringify(checked));
  }
- console.log('Compatibility export checks PASS; no target DAW opening/playback has been tested.');app.quit();
-}catch(e){console.error(e);app.exit(1);}});
+ console.log('Compatibility export checks PASS; no target DAW opening/playback has been tested.');
+}catch(e){console.error(e);process.exitCode = 1;}});

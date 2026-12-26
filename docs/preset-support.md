@@ -32,8 +32,8 @@ not a universal plugin decoder.
 
 ```bash
 node scripts/test-vital-preset.cjs
-xvfb-run -a npx electron --no-sandbox scripts/test-vendor-presets.cjs
-xvfb-run -a npx electron --no-sandbox scripts/test-presets.cjs
+node scripts/test-vendor-presets.cjs
+node scripts/test-presets.cjs
 ```
 
 Real plugin/project files and downloaded example presets remain outside fixtures

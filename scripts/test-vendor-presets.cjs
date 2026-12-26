@@ -1,12 +1,11 @@
 // Schema tests are synthetic. Optional downloaded authored examples and private
 // Nexus states are kept in ignored logs/, never redistributed in fixtures.
-const {app,BrowserWindow}=require('electron'),fs=require('fs'),path=require('path'),assert=require('assert/strict'),esbuild=require('esbuild'),zlib=require('zlib');
-app.disableHardwareAcceleration();
+const {runBrowser, newPage}=require('./browser.cjs'),fs=require('fs'),path=require('path'),assert=require('assert/strict'),esbuild=require('esbuild'),zlib=require('zlib');
 const bank=(names,current=0)=>{const fields=243,record=fields*4+36,b=Buffer.alloc(20+names.length*record);b.write('1lys');b.writeUInt32LE(2211,4);b.writeUInt32LE(names.length,8);b.writeUInt32LE(fields,12);b.writeUInt32LE(current,16);names.forEach((n,i)=>b.write(n,20+i*record+fields*4,36,'latin1'));return b;};
-app.whenReady().then(async()=>{try{
- const win=new BrowserWindow({show:false,webPreferences:{partition:'vendor-presets-'+Date.now()}});await win.loadURL('about:blank');
- const code=esbuild.buildSync({entryPoints:['src/lib/vendor-presets.ts'],bundle:true,write:false,format:'iife',globalName:'VendorTest'}).outputFiles[0].text;await win.webContents.executeJavaScript(code);
- let checks=0;const run=async(plugin,bytes,expected)=>{const actual=await win.webContents.executeJavaScript(`VendorTest.extractVendorPresetNames([Uint8Array.from(atob('${bytes.toString('base64')}'),c=>c.charCodeAt(0))],${JSON.stringify(plugin)})`);assert.deepEqual(actual?.names??null,expected,plugin);checks++;return actual;};
+runBrowser(async()=>{try{
+ const win=await newPage();
+ const code=esbuild.buildSync({entryPoints:['src/lib/vendor-presets.ts'],bundle:true,write:false,format:'iife',globalName:'VendorTest'}).outputFiles[0].text;await win.addScriptTag({ content: code });
+ let checks=0;const run=async(plugin,bytes,expected)=>{const actual=await win.evaluate(`VendorTest.extractVendorPresetNames([Uint8Array.from(atob('${bytes.toString('base64')}'),c=>c.charCodeAt(0))],${JSON.stringify(plugin)})`);assert.deepEqual(actual?.names??null,expected,plugin);checks++;return actual;};
  const xml=(s)=>Buffer.from(s);
  await run('Sylenth1',bank(['Wrong bank slot','Selected Lead'],1),['Selected Lead']);
  const bad=bank(['Not selected'],1);await run('Sylenth1',bad,[]);
@@ -35,11 +34,11 @@ app.whenReady().then(async()=>{try{
  await run('Nexus',Buffer.from('NEXUS5 Bank\0\0\0\0\0presetName="Not metadata"'),[]);
  await run('Unrelated Plugin',omni,null);
  const real={};
- const authored='logs/vendor-preset-research/sylenth-authored-example.fxp';if(fs.existsSync(authored)){real.authoredSylenth=await run('Sylenth1',fs.readFileSync(authored),['Init']);}
- const uvi='logs/vendor-preset-research/uvi-FXControls.uvip';if(fs.existsSync(uvi)){real.officialUvi=await run('UVI Falcon',fs.readFileSync(uvi),['FX Controls']);}
- const dir='/tmp/s1real/unpacked/Presets/Synths';real.nexus=[];
- if(fs.existsSync(dir))for(const file of fs.readdirSync(dir).filter(n=>/Nexus.*\.vstpreset$/.test(n))){const b=fs.readFileSync(path.join(dir,file)),o=Number(b.readBigUInt64LE(40));const s=Number(b.readBigUInt64LE(o+12)),l=Number(b.readBigUInt64LE(o+20));await run('Nexus',b.subarray(s,s+l),[]);real.nexus.push(file);}
- const actualOmni='/tmp/s1real/unpacked/Presets/Transformed Synths/Omnisphere.vstpreset';
- if(fs.existsSync(actualOmni)){const b=fs.readFileSync(actualOmni),o=Number(b.readBigUInt64LE(40)),s=Number(b.readBigUInt64LE(o+12)),l=Number(b.readBigUInt64LE(o+20));real.omnisphere=await run('Omnisphere',b.subarray(s,s+l),['CLUB │ Bad Boy Icon Bells','Default']);const c=Buffer.from(b.subarray(s,s+l)),xmlBytes=Number(c.readBigUInt64LE(16));c.writeUInt32LE(xmlBytes+500,16);await run('Omnisphere',c,null);}
- console.log(JSON.stringify({checks,real,coverage:'Schema tests plus one actual Omnisphere host state; ten actual Nexus host states verified unsupported. Other vendor host states not verified.'},null,2));app.quit();
-}catch(e){console.error(e.stack||e);app.exit(1)}});
+ const authored=process.env.SYLENTH_SAMPLE;if(authored && fs.existsSync(authored)){real.authoredSylenth=await run('Sylenth1',fs.readFileSync(authored),['Init']);}
+ const uvi=process.env.UVI_SAMPLE;if(uvi && fs.existsSync(uvi)){real.officialUvi=await run('UVI Falcon',fs.readFileSync(uvi),['FX Controls']);}
+ const dir=process.env.NEXUS_DIR;real.nexus=[];
+ if(dir && fs.existsSync(dir))for(const file of fs.readdirSync(dir).filter(n=>/Nexus.*\.vstpreset$/.test(n))){const b=fs.readFileSync(path.join(dir,file)),o=Number(b.readBigUInt64LE(40));const s=Number(b.readBigUInt64LE(o+12)),l=Number(b.readBigUInt64LE(o+20));await run('Nexus',b.subarray(s,s+l),[]);real.nexus.push(file);}
+ const actualOmni=process.env.OMNI_SAMPLE;
+ if(actualOmni && fs.existsSync(actualOmni)){const b=fs.readFileSync(actualOmni),o=Number(b.readBigUInt64LE(40)),s=Number(b.readBigUInt64LE(o+12)),l=Number(b.readBigUInt64LE(o+20));real.omnisphere=await run('Omnisphere',b.subarray(s,s+l),['CLUB │ Bad Boy Icon Bells','Default']);const c=Buffer.from(b.subarray(s,s+l)),xmlBytes=Number(c.readBigUInt64LE(16));c.writeUInt32LE(xmlBytes+500,16);await run('Omnisphere',c,null);}
+ console.log(JSON.stringify({checks,real,coverage:'Schema tests plus one actual Omnisphere host state; ten actual Nexus host states verified unsupported. Other vendor host states not verified.'},null,2));
+}catch(e){console.error(e.stack||e);process.exitCode = 1}});

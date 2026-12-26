@@ -95,32 +95,39 @@ SongScope 是一个只读歌曲浏览器：不需要安装工程里的 VST 插�
 
 ## 本地开发
 
-需要 Node.js 20+、npm；推荐 Node.js 22。Electron 图形界面需要桌面环境，Linux 无头验证可使用 Xvfb。
+网页和桌面共用 React 界面、Slate 配色和本地解析器。临时查看可用网页版或 PWA，不需要安装桌面程序。网页开发只需 Node.js 20+（推荐 22）和 npm，不需要 Rust。
 
 ```bash
 npm ci
 npm run dev       # 浏览器开发模式
-npm run build     # TypeScript 检查 + Vite 生产构建
-npm start         # 构建并启动 Electron
+npm run build     # 网页 + PWA → dist/
+npm run build:desktop  # 仅桌面前端 → dist-desktop/，不含 PWA 和设计图库
+npm start         # Tauri 开发窗口（需要下述原生工具链）
 ```
 
-生成或更新授权示例时，先构建，再用实际应用及其后台解析器读取原始工程，最后重新构建以包含新快照；不要在 `about:blank` 中注入独立的读取器，因为它无法定位 Kontakt Worker。
+生成或更新授权示例时，先按下方验证步骤准备测试浏览器并构建，再用实际应用及其后台解析器读取原始工程，最后重新构建以包含新快照；不要在 `about:blank` 中注入独立的读取器，因为它无法定位 Kontakt Worker。
 
 ```bash
 npm run build
-xvfb-run -a npx electron --no-sandbox scripts/make-demo.cjs /path/to/demo.song
+node scripts/make-demo.cjs /path/to/demo.song
 npm run build
 ```
 
 ## 桌面打包
 
+Tauri 2 内嵌应用资源，直接使用设备已有的 WebView，不捆绑 Chromium，也不通过 Windows 安装器下载 WebView2。Windows 使用 WebView2，macOS 13+ 使用 WKWebView，Linux 使用 WebKitGTK 4.1 + GTK 3。缺运行环境时可临时使用网页版。
+
+开发和打包需稳定版 Rust、系统编译工具及 [Tauri 前置依赖](https://v2.tauri.app/start/prerequisites/)。在对应系统执行，默认构建当前 CPU 架构：
+
 ```bash
-npm run dist:win    # Windows x64 ZIP；建议在 Windows 构建
-npm run dist:mac    # macOS Intel / Apple Silicon DMG；必须在 macOS 构建
-npm run dist:linux  # Linux x64 / ARM64 AppImage
+npm run dist:win    # Windows NSIS 安装程序（.exe）
+npm run dist:mac    # macOS 磁盘映像（.dmg）
+npm run dist:linux  # Debian / Ubuntu 安装包（.deb）
 ```
 
-产物在 `release/`，共 5 份桌面文件：Windows x64 ZIP、Linux x64 / ARM64 AppImage、macOS x64 / ARM64 DMG。跨平台 CI 见 [build.yml](.github/workflows/build.yml)。发布标签后，工作流会把各平台产物附加到公开 Release。
+产物位于 `src-tauri/target/release/bundle/`；指定 `--target` 时在 `target/` 后插入目标三元组。[跨平台 CI](.github/workflows/build.yml) 覆盖 Windows x64、Linux x64 / ARM64、macOS Intel / Apple Silicon；手动运行保留构建产物，匹配版本的标签构建才附加到对应的 GitHub Release。
+
+桌面端使用系统文件选择器。前端只接收文件名和字节，不接受任意磁盘路径。导出 MIDI 或兼容工程会写入新文件；请选择未占用的名称，无法覆盖已有文件。仍可直接拖放 `.song`。外部链接只允许两条署名链接。
 
 ## 快捷键
 
@@ -150,7 +157,7 @@ F2 / F3 面板互斥：打开 MIDI 窗会收起插件窗，反之亦然；插件
 - 正式域名：<https://songscope.response.run>
 - Pages 项目：`songscope-web`，源仓库：`yukinsnow/SongScope`（MIT 开源）。
 - 生产分支：`main`；构建命令：`npm run build`；输出：`dist/`。
-- 环境变量：`NODE_VERSION=22`、`ELECTRON_SKIP_BINARY_DOWNLOAD=1`（仅网页构建无需下载 Electron）。
+- 环境变量：`NODE_VERSION=22`（无需原生工具链）。
 - 推送 main 后由 Cloudflare 自动拉取、构建、部署，不再手动上传 dist；API Token 不进入仓库或网页。
 - 原直传项目 `songscope.pages.dev` 保留作历史地址，不再更新。根据 [Cloudflare 文档](https://developers.cloudflare.com/pages/get-started/direct-upload/)，直传项目不能原地切换 Git 集成，因此新建 Git 关联项目并绑定域名。
 
@@ -174,7 +181,8 @@ Github@Yukinsnow · Bilibili@純白
 | `src/lib/timing.ts` | 全速度 / 拍号图、小节位置和导出归零 |
 | `src/lib/presets.ts` | 插件状态的预设名与音色文件引用 |
 | `src/lib/midi.ts` | 标准 MIDI 导出及早期格式研究辅助函数 |
-| `electron/` | 桌面窗口与文件读写桥接 |
+| `src-tauri/`、`src/desktop.ts` | Tauri 窗口、系统选择器、二进制文件桥及权限 |
+| `src/theme.css`、`src/styles.css` | Sodaterm 配色、轨道色与响应式布局 |
 | `src/lib/demo.ts`、`src/data/` | 只读示例加载器、展示数据与封面 |
 | `public/` | PWA、现用图标及预览页 |
 | `build/` | 平台图标 PNG / ICO / ICNS |
@@ -183,15 +191,15 @@ Github@Yukinsnow · Bilibili@純白
 
 ## 验证与格式说明
 
+Playwright 的 Chromium 无头测试浏览器只用于开发回归，既不打进桌面包，也不部署到网页。`npm test` 在隔离的浏览器上下文里加载本地构建，默认只用合成样本和内置示例。
+
 ```bash
+npx playwright-core install --only-shell chromium
 npm run build
-xvfb-run -a npx electron --no-sandbox scripts/test-demo.cjs
-xvfb-run -a npx electron --no-sandbox scripts/test-timing-shortcuts.cjs
-xvfb-run -a npx electron --no-sandbox scripts/test-presets.cjs
-xvfb-run -a npx electron --no-sandbox scripts/test-audio-events.cjs
-xvfb-run -a npx electron --no-sandbox scripts/test-arrangement-inspector.cjs
-node scripts/test-note-window.cjs
-node scripts/test-kontakt.cjs
+npm run build:desktop
+npm test
+# 在有原生开发依赖的系统上另外执行：
+cargo test --locked --manifest-path src-tauri/Cargo.toml
 ```
 
 合成回归覆盖 120→80→150→100 BPM、4/4→3/4→7/8→5/4、单片段归零、MIDI 元事件重读、F1/F2/F3、输入框与连发保护，以及 Serum/Kontakt/通用预设元数据、UTF-16 引用、损坏和未知状态。CI 在 Linux 构建前运行这些验证。
@@ -200,8 +208,8 @@ node scripts/test-kontakt.cjs
 在获得授权的本地真实工程上验证了：44 条非文件夹轨道、70 个 MIDI 块；全部导出后重读为 5927 个音符。上述私有测试歌曲原文件不随项目或网页分发；首页只提供另外授权的「夏夜绮想演示用」经过清理的展示数据。
 
 ```bash
-# 默认使用 /tmp/s1real/song.zip；可用 SONG 指定本地样本
-SONG=/path/to/example.song xvfb-run -a node_modules/.bin/electron --no-sandbox scripts/check-reader.cjs
+# 仅显式指定授权本地样本，截图写到 logs/reader/
+SONG=/path/to/example.song node scripts/check-reader.cjs
 ```
 
 覆盖首页与移动端截图、MIDI 导出重读、轨道 / 通道定位、重复选择和收起重开。部分历史截图脚本针对旧界面，仅作开发记录。
@@ -212,7 +220,7 @@ SONG=/path/to/example.song xvfb-run -a node_modules/.bin/electron --no-sandbox s
 
 已选定第 01 款「手写音乐」作为正式 Logo，主名为 **SongScope**，产品说明为 **Studio One / Fender Studio Pro 工程查看器**，不再使用中文品牌名。完整字标用于网页，音符与节奏线提取为平台应用图标。
 
-保留 10 款不同风格的 AI 品牌概念图作为设计记录：手写音乐、瑞士极简、建筑字母、包豪斯、工业录音棚、复古合成器、丝带、负空间、唱片厂牌与模块音序。采用电蓝 / 深蓝黑 / 白色配色。
+保留 10 款不同风格的 AI 品牌概念图作为设计记录：手写音乐、瑞士极简、建筑字母、包豪斯、工业录音棚、复古合成器、丝带、负空间、唱片厂牌与模块音序。概念图保留原品牌色；应用界面使用与 Sodaterm 一致的石墨灰和青蓝色。轨道色优先采用工程原色，无色轨按原始顺序使用十色回退。
 
 - [在线放大对比](https://songscope.response.run/brand/round-3/)
 - 原图：`public/brand/round-3/01.png` 至 `10.png`

@@ -1,38 +1,39 @@
-const { app, BrowserWindow } = require("electron");
-const path = require("path");
-const fs = require("fs");
+// Capture the current UI from a synthetic project. Real-project helpers below
+// opt in separately and always write to ignored logs, never to tracked shots.
+const fs = require('node:fs');
+const path = require('node:path');
+const { runBrowser, newPage, loadApp } = require('./browser.cjs');
+const midiFixture = require('./midi-fixture.cjs');
 
-app.disableHardwareAcceleration();
-app.whenReady().then(async () => {
-  const win = new BrowserWindow({ width: 1280, height: 840, show: false, backgroundColor: "#14161a" });
-  await win.loadFile(path.join(__dirname, "../dist/index.html"));
-  const b64 = fs.readFileSync(path.join(__dirname, "../fixtures/smoke.song")).toString("base64");
-  await win.webContents.executeJavaScript(`(async () => {
-    const bin = atob("${b64}");
-    const bytes = new Uint8Array(bin.length);
-    for (let i = 0; i < bin.length; i++) bytes[i] = bin.charCodeAt(i);
-    const file = new File([bytes], "smoke.song", { type: "application/octet-stream" });
-    const dt = new DataTransfer();
-    dt.items.add(file);
-    const target = document.querySelector(".landing") || document.body;
-    target.dispatchEvent(new DragEvent("dragover", { bubbles: true, cancelable: true, dataTransfer: dt }));
-    target.dispatchEvent(new DragEvent("drop", { bubbles: true, cancelable: true, dataTransfer: dt }));
-    for (let i = 0; i < 40 && !document.querySelector(".app"); i++) await new Promise(r => setTimeout(r, 150));
-    return document.body.innerText.slice(0, 200);
-  })()`).then(t => console.log("TEXT:", t.replace(/\n/g, " | ").slice(0, 300)));
-  await new Promise(r => setTimeout(r, 800));
-  fs.mkdirSync(path.join(__dirname, "../shots"), { recursive: true });
-  let img = await win.capturePage();
-  fs.writeFileSync(path.join(__dirname, "../shots/overview.png"), img.toPNG());
-  // switch tabs by clicking
-  await win.webContents.executeJavaScript(`(async()=>{const b=[...document.querySelectorAll(".tabs button")].find(x=>x.textContent.includes("插件")); b&&b.click(); await new Promise(r=>setTimeout(r,300)); return true})()`);
-  await new Promise(r => setTimeout(r, 400));
-  img = await win.capturePage();
-  fs.writeFileSync(path.join(__dirname, "../shots/plugins.png"), img.toPNG());
-  await win.webContents.executeJavaScript(`(async()=>{const b=[...document.querySelectorAll(".tabs button")].find(x=>x.textContent.includes("MIDI")); b&&b.click(); await new Promise(r=>setTimeout(r,300)); return true})()`);
-  await new Promise(r => setTimeout(r, 400));
-  img = await win.capturePage();
-  fs.writeFileSync(path.join(__dirname, "../shots/midi.png"), img.toPNG());
-  console.log("shots written");
-  app.quit();
-});
+async function capture({ mobile = false, file, plugins = false } = {}) {
+  const out = path.resolve(__dirname, '../logs/shots');
+  fs.mkdirSync(out, { recursive: true });
+  const page = await newPage({ width: mobile ? 390 : 1280, height: mobile ? 844 : 840,
+    touch: mobile, locale: 'zh-CN' });
+  await loadApp(page);
+  const source = file ? fs.readFileSync(file) : await midiFixture();
+  await page.locator('input[type="file"]').setInputFiles({ name: 'local.song', mimeType: 'application/zip', buffer: source });
+  await page.locator('.songInfo').waitFor();
+  const prefix = mobile ? 'mobile-' : file ? 'real-' : '';
+  const shot = async name => {
+    await page.evaluate(() => document.fonts.ready.then(() => {}));
+    await page.screenshot({ path: path.join(out, `${prefix}${name}.png`) });
+  };
+  await shot('overview');
+  await page.locator('.switch button').nth(1).click();
+  if (plugins) {
+    await page.keyboard.press('F3');
+    await page.locator('.mixer').waitFor();
+    await shot('plugins');
+  }
+  const clip = page.locator('.clip:not(.audioClip)').first();
+  if (await clip.count()) {
+    await clip.evaluate(el => { el.scrollIntoView({ block: 'center', inline: 'center' }); el.click(); });
+    await page.keyboard.press('F2');
+    await page.locator('.midiInspector').waitFor();
+    await shot('midi');
+  }
+  await page.close();
+}
+if (require.main === module) runBrowser(() => capture({ plugins: true }));
+module.exports = capture;

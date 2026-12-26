@@ -1,11 +1,10 @@
-const {app,BrowserWindow}=require('electron');const path=require('path'),fs=require('fs'),assert=require('assert/strict');const esbuild=require('esbuild');
-app.disableHardwareAcceleration();
-app.whenReady().then(async()=>{try{
- const win=new BrowserWindow({width:1280,height:960,show:true,webPreferences:{backgroundThrottling:false,partition:'timing-'+Date.now()}});
- if(process.env.WEB_URL)await win.loadURL(process.env.WEB_URL);else await win.loadFile(path.join(__dirname,'../dist/index.html'));
+const { runBrowser, newPage, loadApp } = require('./browser.cjs');const path=require('path'),fs=require('fs'),assert=require('assert/strict');const esbuild=require('esbuild');
+runBrowser(async()=>{try{
+ const win=await newPage({ width: 1280, height: 960 });
+ await loadApp(win, process.env.WEB_URL);
  const bundle=esbuild.buildSync({stdin:{contents:`export {readSong} from './src/lib/song';export {exportPartsToMidi} from './src/lib/midi';export {buildBars,formatPosition} from './src/lib/timing';export {encodeMusicx} from './src/lib/musicx';export {Midi} from '@tonejs/midi';export {default as JSZip} from 'jszip';`,resolveDir:path.join(__dirname,'..')},bundle:true,write:false,format:'iife',globalName:'TimingTest',platform:'browser'}).outputFiles[0].text;
- await win.webContents.executeJavaScript(bundle);
- const timing=await win.webContents.executeJavaScript(`(async()=>{
+ await win.addScriptTag({ content: bundle });
+ const timing=await win.evaluate(`(async()=>{
  const k=TimingTest,z=new k.JSZip();
  const xml='<Song xmlns:x="x" name="Timing Test"><Attributes x:id="Root"><Attributes x:id="timeContext"><TempoMap>'+[[0,.5],[8,.75],[14,.4],[24,.6]].map(([b,t])=>'<TempoMapSegment curveType="0" start="'+b+'" tempo="'+t+'"/>').join('')+'</TempoMap><TimeSignatureMap>'+[[0,4,4],[8,3,4],[14,7,8],[21,5,4]].map(([b,n,d])=>'<TimeSignatureMapSegment start="'+b+'" numerator="'+n+'" denominator="'+d+'"/>').join('')+'</TimeSignatureMap></Attributes><List x:id="Tracks"><MediaTrack name="Piano" mediaType="Music" trackID="piano"><List x:id="Events"><MusicPart clipID="clip" name="Variable Song" start="0" length="32"/></List></MediaTrack></List></Attributes></Song>';
  z.file('Song/song.xml',xml);z.file('Song/mediapool.xml','<MediaPool xmlns:x="x"><MusicClip mediaID="clip"><Url x:id="dataPath" url="media:///Performances/test.musicx"/></MusicClip></MediaPool>');
@@ -26,12 +25,12 @@ app.whenReady().then(async()=>{try{
  assert.deepEqual(timing.midiTempos,[[0,120],[3840,80],[6720,150],[11520,100]]);
  assert.deepEqual(timing.midiMeters,[[0,[4,4]],[3840,[3,4]],[6720,[7,8]],[10080,[5,4]]]);
  assert.equal(timing.secondsAt9,4.75);assert.deepEqual(timing.singleTempo,[[0,80],[1920,150]]);assert.deepEqual(timing.singleMeters,[[0,[3,4]],[1920,[7,8]]]);assert.equal(timing.curveWarn,true);
- const keyboard=await win.webContents.executeJavaScript(`(async()=>{const sleep=()=>new Promise(r=>setTimeout(r,80));const key=(name,target=window,extra={})=>target.dispatchEvent(new KeyboardEvent('keydown',{key:name,bubbles:true,cancelable:true,...extra}));key('F1');await sleep();const help=!!document.querySelector('dialog[open]');key('F1');await sleep();const helpClosed=!document.querySelector('dialog');key('F2');await sleep();const editor=!!document.querySelector('.midiInspector');key('F3');await sleep();const mixer=!!document.querySelector('.mixer')&&!document.querySelector('.midiInspector');key('F3',window,{repeat:true});await sleep();const repeatIgnored=!!document.querySelector('.mixer');const input=document.createElement('input');document.body.append(input);input.focus();const inputAllowed=key('F3',input);await sleep();const inputIgnored=!!document.querySelector('.mixer');input.remove();key('F2');await sleep();const mutual=!!document.querySelector('.midiInspector')&&!document.querySelector('.mixer');key('F2');await sleep();const closed=!document.querySelector('.mixer')&&!document.querySelector('.midiInspector');return {help,helpClosed,editor,mixer,repeatIgnored,inputIgnored,inputAllowed,mutual,closed,credits:document.querySelector('.credits').textContent};})()`);
+ const keyboard=await win.evaluate(`(async()=>{const sleep=()=>new Promise(r=>setTimeout(r,80));const key=(name,target=window,extra={})=>target.dispatchEvent(new KeyboardEvent('keydown',{key:name,bubbles:true,cancelable:true,...extra}));key('F1');await sleep();const help=!!document.querySelector('dialog[open]');key('F1');await sleep();const helpClosed=!document.querySelector('dialog');key('F2');await sleep();const editor=!!document.querySelector('.midiInspector');key('F3');await sleep();const mixer=!!document.querySelector('.mixer')&&!document.querySelector('.midiInspector');key('F3',window,{repeat:true});await sleep();const repeatIgnored=!!document.querySelector('.mixer');const input=document.createElement('input');document.body.append(input);input.focus();const inputAllowed=key('F3',input);await sleep();const inputIgnored=!!document.querySelector('.mixer');input.remove();key('F2');await sleep();const mutual=!!document.querySelector('.midiInspector')&&!document.querySelector('.mixer');key('F2');await sleep();const closed=!document.querySelector('.mixer')&&!document.querySelector('.midiInspector');return {help,helpClosed,editor,mixer,repeatIgnored,inputIgnored,inputAllowed,mutual,closed,credits:document.querySelector('.credits').textContent};})()`);
  for(const key of ['help','helpClosed','editor','mixer','repeatIgnored','inputIgnored','inputAllowed','mutual','closed'])assert.equal(keyboard[key],true,key);
  assert.match(keyboard.credits,/Github@Yukinsnow/);assert.match(keyboard.credits,/Bilibili@純白/);
- await win.webContents.executeJavaScript("Promise.all([...document.images].map(i=>i.decode().catch(()=>{})))");
+ await win.evaluate("Promise.all([...document.images].map(i=>i.decode().catch(()=>{})))");
  await new Promise(r=>setTimeout(r,300));
  fs.mkdirSync(path.join(__dirname,'../logs'),{recursive:true});
- fs.writeFileSync(path.join(__dirname,'../logs/variable-timing.png'),(await win.capturePage()).toPNG());
- console.log(JSON.stringify({timing,keyboard},null,2));app.quit();
- }catch(e){console.error(e.stack||e);app.exit(1);}});
+ fs.writeFileSync(path.join(__dirname,'../logs/variable-timing.png'),await win.screenshot());
+ console.log(JSON.stringify({timing,keyboard},null,2));
+ }catch(e){console.error(e.stack||e);process.exitCode = 1;}});

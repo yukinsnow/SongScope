@@ -1,30 +1,20 @@
 // Offline test of the built app and real worker. The synthetic .song stays in memory.
-const { app, BrowserWindow } = require('electron');
+const { runBrowser, newPage, loadApp } = require('./browser.cjs');
 const fs = require('node:fs'), path = require('node:path'), assert = require('node:assert/strict');
 const kontaktSong = require('./kontakt-song.cjs');
-app.disableHardwareAcceleration();
-app.commandLine.appendSwitch('no-proxy-server');
-app.on('window-all-closed', () => {});
 const sleep = ms => new Promise(r => setTimeout(r, ms));
 const root = path.resolve(__dirname, '..');
-const js = (win, code) => win.webContents.executeJavaScript(code);
+const js = (win, code) => win.evaluate(code);
 async function wait(win, expr) {
   for (let i = 0; i < 220; i++) { if (await js(win, expr)) return; await sleep(45); }
   throw Error('Timed out: ' + expr + '\n' + await js(win, 'document.body.innerText.slice(0,500)'));
 }
 async function test(locale, width, bytes) {
   const zh = locale === 'zh-CN';
-  const win = new BrowserWindow({ width, height: width === 390 ? 844 : 920, show: true,
-    webPreferences: { partition: `rack-${locale}-${width}-${Date.now()}` } });
-  const remote = [];
-  win.webContents.session.webRequest.onBeforeRequest((d, cb) => {
-    const network = /^(https?|wss?):/.test(d.url); if (network) remote.push(d.method); cb({ cancel: network });
-  });
-  await win.loadURL('about:blank'); win.webContents.debugger.attach('1.3');
-  await win.webContents.debugger.sendCommand('Page.enable');
-  await win.webContents.debugger.sendCommand('Page.addScriptToEvaluateOnNewDocument', {
-    source: `Object.defineProperty(navigator,'languages',{get:()=>['${locale}']});Object.defineProperty(navigator,'language',{get:()=>'${locale}'});` });
-  await win.loadFile(path.join(root, 'dist/index.html'));
+  const win = await newPage({ width, height: width === 390 ? 844 : 920, locale });
+  const remote = win.remoteRequests;
+
+  await loadApp(win);
   await wait(win, '!!window.__s1');
   const run = code => js(win, code);
   const model = await run(`(async()=>{
@@ -93,7 +83,7 @@ async function test(locale, width, bytes) {
   if (!zh) assert.doesNotMatch(text,/[\u4e00-\u9fff]/);
   assert.equal(await run("document.querySelectorAll('.rackMatched').length"),2); await overflow();
   await sleep(130);fs.mkdirSync(path.join(root, 'logs'), { recursive: true });
-  fs.writeFileSync(path.join(root, `logs/kontakt-rack-${locale}-${width}.png`),(await win.capturePage()).toPNG());
+  fs.writeFileSync(path.join(root, `logs/kontakt-rack-${locale}-${width}.png`),await win.screenshot());
   await close(); await open('No channel');
   assert.equal(await run("document.querySelectorAll('.rackMatched').length"),0);
   await run("setMidi('18')"); await wait(win, "document.querySelectorAll('.rackMatched').length===2");
@@ -113,18 +103,18 @@ async function test(locale, width, bytes) {
   await open('Wide');await overflow();
   assert.equal(await run("document.querySelectorAll('.rackProgram').length"),3);
   await run("document.querySelector('.morePrograms').click()");await wait(win, "document.querySelectorAll('.rackProgram').length===128");await overflow();
-  win.webContents.sendInputEvent({type:'keyDown',keyCode:'Escape'});win.webContents.sendInputEvent({type:'keyUp',keyCode:'Escape'});
+  await win.keyboard.press('Escape');
   await wait(win, "!document.querySelector('.rackDialog')");
   await open('Piano B'); await run("setMidi('2')"); await close();
   await run('dropFixture()'); await show();
   assert.doesNotMatch(await run("channel('Piano B').innerText"),/Manual filter|手动筛选/);
   assert.deepEqual(remote, []);
-  win.destroy(); console.log(`PASS: ${locale} ${width}, 20 tracks, 2 unassigned, worker, routes, filtering, match/unknown, keyboard, offline, no overflow`);
+  await win.close(); console.log(`PASS: ${locale} ${width}, 20 tracks, 2 unassigned, worker, routes, filtering, match/unknown, keyboard, offline, no overflow`);
 }
-app.whenReady().then(async () => {
+runBrowser(async () => {
   try {
     const fixture = await kontaktSong();
     for (const locale of ['zh-CN', 'en-US']) for (const width of [390, 1280]) await test(locale, width, fixture);
-    app.quit();
-  } catch (err) { console.error(err.stack || err); app.exit(1); }
+
+  } catch (err) { console.error(err.stack || err); process.exitCode = 1; }
 });

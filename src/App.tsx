@@ -54,6 +54,7 @@ async function saveFile(defaultName: string, data: Uint8Array, mime = "applicati
 
 export default function App() {
   const [song,setSong]=useState<S1Song|null>(null);
+  const [brokenArtwork, setBrokenArtwork] = useState(false);
   const [view,setView]=useState<'overview'|'arrange'>('overview');
   const [mixer,setMixer]=useState(false);
   const [editor,setEditor]=useState(false);
@@ -106,7 +107,7 @@ export default function App() {
   },[song]);
   const input=useRef<HTMLInputElement>(null);
   const loadId=useRef(0);
-  const resetView=()=>{setRackTrack(null);setFilters(new Map());setView('overview');setPicked(new Set());setSelected('');setInspectedKey('');setAudioSelection(null);setQuery('');setZoom(6);setMixer(false);setEditor(false);setHelp(false);setStatus('');};
+  const resetView=()=>{setBrokenArtwork(false);setRackTrack(null);setFilters(new Map());setView('overview');setPicked(new Set());setSelected('');setInspectedKey('');setAudioSelection(null);setQuery('');setZoom(6);setMixer(false);setEditor(false);setHelp(false);setStatus('');};
   const home=()=>{loadId.current++;setSong(null);resetView();setBusy(false);};
   const demo=!!song?.readOnlyDemo;
   const openDemo=async()=>{
@@ -123,7 +124,22 @@ export default function App() {
     catch(e){if(id===loadId.current)setStatus((e as Error).message);}finally{if(id===loadId.current)setBusy(false);}
   };
   const file=async(f:File)=>{if(!/\.song$/i.test(f.name)){setStatus(tr("请选择 .song 工程"));return;}await load(f.name,await f.arrayBuffer());};
-  const open=async()=>{if(window.s1?.openSong){const r=await window.s1.openSong();if(r)await load(r.name,new Uint8Array(r.data).buffer);}else input.current?.click();};
+  const open = async () => {
+    if (!window.s1?.openSong) { input.current?.click(); return; }
+    if (busy) return;
+    setBusy(true);
+    try {
+      const result = await window.s1.openSong();
+      if (result) await load(result.name, result.data);
+    } catch {
+      setStatus(tr('无法打开工程，请检查文件和读取权限。'));
+    } finally { setBusy(false); }
+  };
+  const openCredit = (event: React.MouseEvent<HTMLAnchorElement>) => {
+    if (!window.s1?.openCredit) return;
+    event.preventDefault();
+    window.s1.openCredit(event.currentTarget.href).catch(() => setStatus(tr('无法打开浏览器。')));
+  };
   const all=useMemo(()=>song?.tracks.flatMap(t=>t.parts.map((p,i)=>({track:t,part:p,key:t.id+':'+i})))??[],[song]);
   // Use the original order, not the filtered row or mixer index. Project
   // colours remain untouched; the stylesheet derives legible clip colours.
@@ -174,7 +190,7 @@ export default function App() {
         </div>
         <div className="utilityButtons">
           <button onClick={()=>setHelp(true)} title={tr('F1 帮助')}><Icon name="help"/><span>{tr("F1 帮助")}</span></button>
-          <button className={editor?'active':''} aria-expanded={editor} onClick={toggleEditor} title="F2 MIDI"><Icon name="piano"/><span>F2 MIDI</span></button>
+          <button className={editor?'active':''} aria-expanded={editor} onClick={toggleEditor} title="F2 MIDI" aria-label="F2 MIDI"><Icon name="piano"/><span>F2<span className="midiLabel"> MIDI</span></span></button>
         </div>
         <span className="muted desktop">{song.tempo?.toFixed(0)} BPM · {song.timeSignature} · {song.tracks.filter(t=>t.type!=='folder').length} {tr(" 轨")}</span>
         <button className={mixer?'active':''} onClick={toggleMixer} aria-expanded={mixer} title={tr('F3 通道 / 插件 ')}><Icon name="mixer"/><span className="compactMixer" aria-hidden="true">F3</span><span>{tr("F3 通道 / 插件 ")}{mixer?'▾':'▴'}</span></button>
@@ -182,7 +198,7 @@ export default function App() {
       <div className="workspace">
         {view==='overview'?<div className="overview">
           <aside className="overviewTracks"><div className="sectionLabel">TRACKS <span>{song.tracks.filter(t=>t.type!=='folder').length}</span></div><input placeholder={tr("搜索轨道")} value={query} onChange={e=>setQuery(e.target.value)}/>{tracks.map((t,i)=><button className="trackName" key={t.id} onClick={()=>trackClick(t)} title={t.name} aria-current={selected === t.id || undefined} style={{...trackPaint.get(t),paddingLeft:10+t.depth*10}}><small>{String(i+1).padStart(2,'0')}</small><span>{t.name}</span></button>)}</aside>
-          <main className="songInfo"><div className="eyebrow">SONG OVERVIEW</div>{song.artwork?<img className="artwork" src={song.artwork} alt={tr("歌曲封面")}/>:<div className="artwork noArtwork">♫<small>{tr("暂无工程封面")}</small></div>}<h1>{song.songTitle||song.fileName.replace(/\.song$/i,'')}</h1><p className="artist">{song.metadata['Media:Artist']||song.metadata['Document:Creator']||tr("未知创作者")}</p><div className="songStats"><div><b>{song.tempo?.toFixed(0)||'—'}</b><small>BPM</small></div><div><b>{song.timeSignature||'—'}</b><small>{tr("拍号")}</small></div><div><b>{song.tracks.filter(t=>t.type!=='folder').length}</b><small>{tr("轨道")}</small></div></div><dl>{[[tr("风格"),song.metadata['Media:Genre']],[tr("创作者"),song.metadata['Document:Creator']],[tr("调性"),song.metadata['Media:KeySignature']],[tr("制作软件"),song.projectVersion.softwareName||song.projectVersion.rawGenerator],[tr("工程保存版本"),song.projectVersion.softwareVersion],[tr("工程格式版本"),song.projectVersion.formatVersion]].map(([k,v])=><div key={k}><dt>{k}</dt><dd>{v||tr("未填写")}</dd></div>)}</dl><details className="timingMap"><summary>{tr("速度 / 拍号轨 · ")}{song.tempoMap.length} {tr(" 个速度节点 · ")}{song.meterMap.length} {tr(" 个拍号节点")}</summary><div className="mapLists"><div><h4>{tr("速度变化")}</h4>{song.tempoMap.map((e,i)=><p key={i}><b>{position(e.beat)}</b> {Number(e.bpm.toFixed(3))} BPM {e.curveType!==0&&<em>{tr("曲线 ")}{e.curveType}{tr("（导出阶梯近似）")}</em>}</p>)}</div><div><h4>{tr("拍号变化")}</h4>{song.meterMap.map((e,i)=><p key={i}><b>{position(e.beat)}</b> {e.numerator}/{e.denominator}</p>)}</div></div></details>{song.warnings.length>0&&<details className="timingMap"><summary>{tr("解析提示（")}{song.warnings.length}）</summary>{song.warnings.map((w,i)=><p key={i}>{w}</p>)}</details>}<button className="primary" onClick={()=>setView('arrange')}>{tr("浏览歌曲编排 →")}</button>{!demo&&<CompatibilityExport key={song.fileName+song.projectVersion.rawGenerator} song={song} busy={busy} onExport={exportCompatibility}/>}</main>
+          <main className="songInfo"><div className="eyebrow">SONG OVERVIEW</div>{song.artwork&&!brokenArtwork?<img className="artwork" src={song.artwork} alt={tr("歌曲封面")} onError={()=>setBrokenArtwork(true)}/>:<div className="artwork noArtwork">♫<small>{tr("暂无工程封面")}</small></div>}<h1>{song.songTitle||song.fileName.replace(/\.song$/i,'')}</h1><p className="artist">{song.metadata['Media:Artist']||song.metadata['Document:Creator']||tr("未知创作者")}</p><div className="songStats"><div><b>{song.tempo?.toFixed(0)||'—'}</b><small>BPM</small></div><div><b>{song.timeSignature||'—'}</b><small>{tr("拍号")}</small></div><div><b>{song.tracks.filter(t=>t.type!=='folder').length}</b><small>{tr("轨道")}</small></div></div><dl>{[[tr("风格"),song.metadata['Media:Genre']],[tr("创作者"),song.metadata['Document:Creator']],[tr("调性"),song.metadata['Media:KeySignature']],[tr("制作软件"),song.projectVersion.softwareName||song.projectVersion.rawGenerator],[tr("工程保存版本"),song.projectVersion.softwareVersion],[tr("工程格式版本"),song.projectVersion.formatVersion]].map(([k,v])=><div key={k}><dt>{k}</dt><dd>{v||tr("未填写")}</dd></div>)}</dl><details className="timingMap"><summary>{tr("速度 / 拍号轨 · ")}{song.tempoMap.length} {tr(" 个速度节点 · ")}{song.meterMap.length} {tr(" 个拍号节点")}</summary><div className="mapLists"><div><h4>{tr("速度变化")}</h4>{song.tempoMap.map((e,i)=><p key={i}><b>{position(e.beat)}</b> {Number(e.bpm.toFixed(3))} BPM {e.curveType!==0&&<em>{tr("曲线 ")}{e.curveType}{tr("（导出阶梯近似）")}</em>}</p>)}</div><div><h4>{tr("拍号变化")}</h4>{song.meterMap.map((e,i)=><p key={i}><b>{position(e.beat)}</b> {e.numerator}/{e.denominator}</p>)}</div></div></details>{song.warnings.length>0&&<details className="timingMap"><summary>{tr("解析提示（")}{song.warnings.length}）</summary>{song.warnings.map((w,i)=><p key={i}>{w}</p>)}</details>}<button className="primary" onClick={()=>setView('arrange')}>{tr("浏览歌曲编排 →")}</button>{!demo&&<CompatibilityExport key={song.fileName+song.projectVersion.rawGenerator} song={song} busy={busy} onExport={exportCompatibility}/>}</main>
           <aside className="overviewPlugins">
             {!!song.unassignedKontakt?.length && <UnassignedRacks racks={song.unassignedKontakt}/>}
             <div className="sectionLabel">INSTRUMENTS & EFFECTS</div>{song.plugins.map((p,i)=><div className="pluginItem" key={i}><span>{p.name}</span><small>{p.format==='instrument'?tr("乐器"):tr("效果")} · {p.subCategory||p.vendor||tr("插件")}</small></div>)}</aside>
@@ -202,7 +218,7 @@ export default function App() {
           if (value === null) next.delete(rackTrack); else next.set(rackTrack, value);
           return next;
         })}/>}
-    </>}<footer className="credits"><a href="https://github.com/yukinsnow" target="_blank" rel="noopener noreferrer">Github@Yukinsnow</a><span>·</span><a href="https://space.bilibili.com/123372" target="_blank" rel="noopener noreferrer">Bilibili@純白</a></footer>{help&&<HelpDialog onClose={()=>setHelp(false)}/ >}{status&&<div role="status" className="status" onClick={()=>setStatus('')}>{status}</div>}{busy&&<div className="busy">{tr("处理中…")}</div>}
+    </>}<footer className="credits"><a onClick={openCredit} href="https://github.com/yukinsnow" target="_blank" rel="noopener noreferrer">Github@Yukinsnow</a><span>·</span><a onClick={openCredit} href="https://space.bilibili.com/123372" target="_blank" rel="noopener noreferrer">Bilibili@純白</a></footer>{help&&<HelpDialog onClose={()=>setHelp(false)}/ >}{status&&<div role="status" className="status" onClick={()=>setStatus('')}>{status}</div>}{busy&&<div className="busy">{tr("处理中…")}</div>}
   </div>;
 }
 function PluginGroup({title,names}:{title:string;names:string[]}) {return <div className="pluginGroup"><h4>{title}</h4>{names.length?names.map((n,i)=><div key={i} title={n}>{n}</div>):<p>{tr("无 / 未识别")}</p>}</div>;}

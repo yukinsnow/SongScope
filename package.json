@@ -3,17 +3,20 @@
   "productName": "SongScope",
   "version": "0.6.0",
   "description": "SongScope — Studio One / Fender Studio Pro project viewer and compatibility exporter",
-  "main": "electron/main.cjs",
   "private": true,
   "scripts": {
     "dev": "vite",
     "build": "tsc --noEmit && vite build",
-    "start": "npm run build && electron .",
-    "dist:linux": "npm run build && electron-builder --linux AppImage --x64 --arm64 --publish never",
-    "dist:win": "npm run build && electron-builder --win zip --x64 --publish never",
-    "dist:mac": "npm run build && electron-builder --mac dmg --arm64 --x64 --publish never"
+    "build:desktop": "tsc --noEmit && vite build --mode desktop",
+    "start": "tauri dev",
+    "tauri": "tauri",
+    "dist:linux": "tauri build --bundles deb",
+    "dist:win": "tauri build --bundles nsis",
+    "dist:mac": "tauri build --bundles dmg",
+    "test": "node scripts/regression.cjs"
   },
   "dependencies": {
+    "@tauri-apps/api": "2.13.0",
     "@tonejs/midi": "^2.0.28",
     "jszip": "^3.10.1",
     "pako": "^3.0.3",
@@ -21,47 +24,15 @@
     "react-dom": "^18.3.1"
   },
   "devDependencies": {
+    "@tauri-apps/cli": "2.13.1",
     "@types/pako": "^2.0.4",
     "@types/react": "^18.3.12",
     "@types/react-dom": "^18.3.1",
     "@vitejs/plugin-react": "^4.3.4",
-    "electron": "^33.2.0",
-    "electron-builder": "^25.1.8",
+    "esbuild": "0.21.5",
+    "playwright-core": "1.63.0",
     "typescript": "^5.7.2",
     "vite": "^5.4.11"
-  },
-  "build": {
-    "appId": "com.xiaobing.s1toolbox",
-    "productName": "SongScope",
-    "files": [
-      "dist/**/*",
-      "electron/**/*",
-      "package.json",
-      "LICENSE"
-    ],
-    "directories": {
-      "output": "release"
-    },
-    "linux": {
-      "target": [
-        "AppImage"
-      ],
-      "category": "AudioVideo",
-      "icon": "build/icon.png"
-    },
-    "win": {
-      "target": [
-        "zip"
-      ],
-      "icon": "build/icon.ico"
-    },
-    "mac": {
-      "target": [
-        "dmg"
-      ],
-      "category": "public.app-category.music",
-      "icon": "build/icon.icns"
-    }
   },
   "author": {
     "name": "Xiaobing",

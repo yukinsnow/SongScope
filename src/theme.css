@@ -26,7 +26,7 @@
   --wash: #6fcbea24;
   --warning: #e6b450;
   --error: #f28b87;
-  --veil: #0c0e10b3;
+  --veil: #0c0e10d9;
   --shadow: 0 0 0 1px var(--seam), 0 12px 32px #0008;
   --radius: 6px;
 
@@ -46,8 +46,9 @@
 
 /* Keep the saved swatch on the track edge. Normalize only the musical
    foreground so even black, white and neon tracks remain distinguishable. */
-.lane, .pianoRoll {
-  --tone: color-mix(in srgb, var(--track) 50%, white);
+.lane, .pianoRoll { --tone: var(--track); }
+@supports (color: color-mix(in srgb, red, white)) {
+  .lane, .pianoRoll { --tone: color-mix(in srgb, var(--track) 50%, white); }
 }
 @supports (color: oklch(from red .78 min(c, .125) h)) {
   .lane, .pianoRoll { --tone: oklch(from var(--track) .78 min(c, .125) h); }

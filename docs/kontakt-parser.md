@@ -105,10 +105,10 @@ plugin name, 20 tracks, and the per-track filter in Chinese and English at
 node scripts/test-kontakt.cjs
 node scripts/test-kontakt-slots.cjs
 npm run build
-xvfb-run -a npx electron --no-sandbox scripts/test-kontakt-routing.cjs
+node scripts/test-kontakt-routing.cjs
 # Optional private six-instance project; never commit the project as a fixture:
 SONG=/path/to/comparison.song node scripts/test-kontakt.cjs
-SONG=/path/to/comparison.song xvfb-run -a npx electron --no-sandbox scripts/test-kontakt-ui.cjs
+SONG=/path/to/comparison.song node scripts/test-kontakt-ui.cjs
 ```
 
 The private comparison includes empty, guzheng and cello readable states and

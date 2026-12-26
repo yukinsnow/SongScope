@@ -46,7 +46,7 @@ Streaming zlib aborts when output exceeds that cap. XML declarations of DTDs
 or entities are rejected and element count is bounded. Readers use explicit
 container boundaries and fields, not a sweep of arbitrary text/name strings.
 
-Run `xvfb-run -a node_modules/.bin/electron --no-sandbox scripts/test-vendor-presets.cjs`.
+Run `node scripts/test-vendor-presets.cjs`.
 The script's optional real examples are ignored local research artifacts, not
 redistributed test fixtures. It clearly distinguishes synthetic tests from
 actual Nexus states and official/authored example files.

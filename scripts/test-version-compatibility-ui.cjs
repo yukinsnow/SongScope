@@ -1,12 +1,9 @@
 // Synthetic UI export checks. Never opens a DAW or sends project data off-device.
-const { app, BrowserWindow } = require('electron');
+const { runBrowser, newPage, loadApp } = require('./browser.cjs');
 const fs = require('node:fs');
 const path = require('node:path');
 const assert = require('node:assert/strict');
 const esbuild = require('esbuild');
-app.disableHardwareAcceleration();
-app.commandLine.appendSwitch('no-proxy-server');
-app.on('window-all-closed', () => {});
 const root = path.resolve(__dirname, '..');
 const pause = ms => new Promise(resolve => setTimeout(resolve, ms));
 const fixtureTools = esbuild.buildSync({
@@ -15,14 +12,14 @@ const fixtureTools = esbuild.buildSync({
 }).outputFiles[0].text;
 async function until(win, predicate, label) {
   for (let i = 0; i < 150; i++) {
-    if (await win.webContents.executeJavaScript(predicate)) return;
+    if (await win.evaluate(predicate)) return;
     await pause(40);
   }
-  const text = await win.webContents.executeJavaScript('document.body.innerText');
+  const text = await win.evaluate('document.body.innerText');
   throw Error('Timed out waiting for ' + label + '\n' + text.slice(-2500));
 }
 async function loadFixture(win, generator = 'Studio Pro/8.2.0.114903', unsupportedDsp = false) {
-  await win.webContents.executeJavaScript(`(async()=>{
+  await win.evaluate(`(async()=>{
     const k=CompatibilityFixture,z=new k.JSZip();
     const songXml='<?xml version="1.0" encoding="UTF-8"?><Song><Attributes x:id="Root"><Attributes x:id="timeContext"><TempoMap><TempoMapSegment start="0" tempo="0.5" curveType="0"/></TempoMap><TimeSignatureMap><TimeSignatureMapSegment start="0" numerator="4" denominator="4"/></TimeSignatureMap></Attributes><List x:id="Tracks"><MediaTrack name="Piano" mediaType="Music" timeFormat="2" trackID="piano"><List x:id="Events"><MusicPart clipID="melody" name="Version test" start="8" length="8" timeFormat="2"/></List></MediaTrack></List></Attributes></Song>';
     z.file('Song/song.xml',songXml);
@@ -47,9 +44,9 @@ async function loadFixture(win, generator = 'Studio Pro/8.2.0.114903', unsupport
     : "!document.querySelector('.songInfo dl').innerText.includes('8.2.0.114903')", 'new source version displayed');
 }
 async function exported(win, index, expectedFormat, target) {
-  await win.webContents.executeJavaScript("document.querySelector('.compatibilityDownload').click()");
+  await win.evaluate("document.querySelector('.compatibilityDownload').click()");
   await until(win, `window.__compatSaved.length===${index + 1}&&!document.querySelector('.busy')`, 'saved compatibility copy');
-  const result = await win.webContents.executeJavaScript(`(async()=>{
+  const result = await win.evaluate(`(async()=>{
     const saved=window.__compatSaved[${index}],out=await CompatibilityFixture.JSZip.loadAsync(saved.bytes),original=await CompatibilityFixture.JSZip.loadAsync(window.__compatOriginal);
     const meta=new DOMParser().parseFromString(await out.file('metainfo.xml').async('text'),'application/xml');
     const attributes=Object.fromEntries([...meta.getElementsByTagName('Attribute')].map(e=>[e.getAttribute('id')||e.getAttribute('x:id'),e.getAttribute('value')]));
@@ -69,52 +66,44 @@ async function exported(win, index, expectedFormat, target) {
   assert.match(result.overview, /8\.2\.0\.114903/, 'open song stays at its original saved version');
   return result;
 }
-app.whenReady().then(async () => {
+runBrowser(async () => {
   try {
     for (const locale of ['zh-CN', 'en-US']) {
       for (const width of [1280, 390]) {
-        const win = new BrowserWindow({ width, height: 920, show: true, webPreferences: { partition: `compatibility-${locale}-${width}-${Date.now()}`, backgroundThrottling: false } });
-        win.webContents.on('console-message', (_event, level, message) => { if (level >= 3) console.error('RENDERER:', message); });
-        await win.loadURL('about:blank');
-        win.webContents.debugger.attach('1.3');
-        await win.webContents.debugger.sendCommand('Page.enable');
-        await win.webContents.debugger.sendCommand('Page.addScriptToEvaluateOnNewDocument', { source: `Object.defineProperty(navigator,'languages',{get:()=>[${JSON.stringify(locale)}]});Object.defineProperty(navigator,'language',{get:()=>${JSON.stringify(locale)}});` });
-        if (process.env.WEB_URL) await win.loadURL(process.env.WEB_URL);
-        else await win.loadFile(path.join(root, 'dist/index.html'));
+        const win = await newPage({ width, height: 920, locale });
+        win.on('pageerror', error => console.error('RENDERER:', error.message));
+
+        await loadApp(win, process.env.WEB_URL);
         await until(win, "!!document.querySelector('.welcome')", 'homepage');
-        const homepage = await win.webContents.executeJavaScript('document.body.innerText');
+        const homepage = await win.evaluate('document.body.innerText');
         assert.match(homepage, /Studio One/); assert.match(homepage, /Fender Studio Pro/);
-        const network = [];
-        win.webContents.session.webRequest.onBeforeRequest((details, callback) => {
-          if (/^https?:/.test(details.url)) network.push({ url: details.url, method: details.method, hasUpload: !!details.uploadData?.length });
-          callback({});
-        });
-        await win.webContents.executeJavaScript(fixtureTools);
+        const network = win.remoteRequests;
+        await win.addScriptTag({ content: fixtureTools });
         await loadFixture(win);
-        const info = await win.webContents.executeJavaScript("[...document.querySelectorAll('.songInfo dl>div')].map(e=>({label:e.querySelector('dt').textContent,value:e.querySelector('dd').textContent}))");
+        const info = await win.evaluate("[...document.querySelectorAll('.songInfo dl>div')].map(e=>({label:e.querySelector('dt').textContent,value:e.querySelector('dd').textContent}))");
         assert(info.some(row => row.value === '8.2.0.114903'), 'saved application build displayed separately');
         assert(info.some(row => row.value === '9'), 'document format is not confused with application version');
         assert(info.some(row => row.value === 'Studio One / Fender Studio Pro'));
-        assert.equal(await win.webContents.executeJavaScript("document.querySelector('.compatibilityToggle').getAttribute('aria-expanded')"), 'false');
-        await win.webContents.executeJavaScript("document.querySelector('.compatibilityToggle').click()");
+        assert.equal(await win.evaluate("document.querySelector('.compatibilityToggle').getAttribute('aria-expanded')"), 'false');
+        await win.evaluate("document.querySelector('.compatibilityToggle').click()");
         await until(win, "!!document.querySelector('.compatibilityDownload')&&!document.querySelector('.compatibilityDownload').disabled", 'target 7 export allowed');
-        assert.equal(await win.webContents.executeJavaScript("document.querySelector('.compatibilityExport select').value"), '7');
+        assert.equal(await win.evaluate("document.querySelector('.compatibilityExport select').value"), '7');
         const seven = await exported(win, 0, 8, 7);
-        await win.webContents.executeJavaScript("(()=>{const select=document.querySelector('.compatibilityExport select');select.value='6';select.dispatchEvent(new Event('change',{bubbles:true}));})()");
+        await win.evaluate("(()=>{const select=document.querySelector('.compatibilityExport select');select.value='6';select.dispatchEvent(new Event('change',{bubbles:true}));})()");
         await until(win, "document.querySelector('.compatibilityExport select').value==='6'&&!document.querySelector('.compatibilityDownload').disabled", 'target 6 export allowed');
         const six = await exported(win, 1, 7, 6);
-        await win.webContents.executeJavaScript("(()=>{const select=document.querySelector('.compatibilityExport select');select.value='5';select.dispatchEvent(new Event('change',{bubbles:true}));})()");
+        await win.evaluate("(()=>{const select=document.querySelector('.compatibilityExport select');select.value='5';select.dispatchEvent(new Event('change',{bubbles:true}));})()");
         await until(win, "document.querySelector('.compatibilityExport select').value==='5'&&!document.querySelector('.compatibilityDownload').disabled", 'target 5 export allowed');
         const five = await exported(win, 2, 6, 5);
-        await win.webContents.executeJavaScript("document.querySelector('.compatibilityExport').scrollIntoView({block:'center'})");
+        await win.evaluate("document.querySelector('.compatibilityExport').scrollIntoView({block:'center'})");
         await pause(200); // Let the compositor display the scrolled export panel before capture.
-        const layout = await win.webContents.executeJavaScript('({page:document.documentElement.scrollWidth,viewport:innerWidth})');
+        const layout = await win.evaluate('({page:document.documentElement.scrollWidth,viewport:innerWidth})');
         assert(layout.page <= layout.viewport + 1, 'version/compatibility UI does not overflow the page');
         fs.mkdirSync(path.join(root, 'logs'), { recursive: true });
-        fs.writeFileSync(path.join(root, `logs/compatibility-${locale}-${width}.png`), (await win.capturePage()).toPNG());
+        fs.writeFileSync(path.join(root, `logs/compatibility-${locale}-${width}.png`), await win.screenshot());
 
         // Same filename AND generating version must not reuse a previous successful plan.
-        await win.webContents.executeJavaScript(`(()=>{
+        await win.evaluate(`(()=>{
           window.__reloadExportStates=[];
           window.__reloadObserver=new MutationObserver(()=>{
             if(document.querySelector('.songInfo h1')?.textContent==='Blocked same-version reload') {
@@ -125,22 +114,22 @@ app.whenReady().then(async () => {
           window.__reloadObserver.observe(document.querySelector('.app'),{childList:true,subtree:true,attributes:true,attributeFilter:['disabled']});
         })()`);
         await loadFixture(win, 'Studio Pro/8.2.0.114903', true);
-        if (await win.webContents.executeJavaScript("document.querySelector('.compatibilityToggle').getAttribute('aria-expanded')==='false'")) {
-          await win.webContents.executeJavaScript("document.querySelector('.compatibilityToggle').click()");
+        if (await win.evaluate("document.querySelector('.compatibilityToggle').getAttribute('aria-expanded')==='false'")) {
+          await win.evaluate("document.querySelector('.compatibilityToggle').click()");
         }
         await until(win, "!!document.querySelector('.compatibilityBlocker')", 'unsupported DSP after same-version reload');
-        const reloadStates=await win.webContents.executeJavaScript('window.__reloadObserver.disconnect();window.__reloadExportStates');
+        const reloadStates=await win.evaluate('window.__reloadObserver.disconnect();window.__reloadExportStates');
         assert(reloadStates.length > 0, 'observed same-version reload button states');
         assert(reloadStates.every(disabled => disabled), 'stale successful plan never enables export for new blocked content');
-        assert.equal(await win.webContents.executeJavaScript("document.querySelector('.compatibilityDownload').disabled"), true);
-        assert.equal(await win.webContents.executeJavaScript('window.__compatSaved.length'), 0);
+        assert.equal(await win.evaluate("document.querySelector('.compatibilityDownload').disabled"), true);
+        assert.equal(await win.evaluate('window.__compatSaved.length'), 0);
 
         // Unknown generating application cannot be silently treated as a known converter source.
         await loadFixture(win, 'UnknownApplication/42.0');
-        await win.webContents.executeJavaScript("document.querySelector('.compatibilityToggle').click()");
+        await win.evaluate("document.querySelector('.compatibilityToggle').click()");
         await until(win, "!!document.querySelector('.compatibilityBlocker')", 'unknown saved application blocker');
-        assert.equal(await win.webContents.executeJavaScript("document.querySelector('.compatibilityDownload').disabled"), true);
-        assert.equal(await win.webContents.executeJavaScript('window.__compatSaved.length'), 0);
+        assert.equal(await win.evaluate("document.querySelector('.compatibilityDownload').disabled"), true);
+        assert.equal(await win.evaluate('window.__compatSaved.length'), 0);
         // The live service worker may pre-cache the shell after initial rendering.
         // Only same-origin GET/HEAD requests for explicit app resources are allowed.
         const submitted = network.filter(request => {
@@ -151,10 +140,10 @@ app.whenReady().then(async () => {
         assert.deepEqual(submitted, [], 'project import/export makes no remote requests');
         if (!process.env.WEB_URL) assert.deepEqual(network, [], 'offline UI processing has no network requests');
         console.log(JSON.stringify({ locale, width, seven: seven.name, six: six.name, five: five.name, unchanged: seven.unchanged, inputStillSame: seven.inputStillSame && six.inputStillSame && five.inputStillSame, sameVersionReloadBlocked: true, unknownBlocked: true, layout, network: network.length }));
-        win.destroy();
+        await win.close();
       }
     }
     console.log('PASS: bilingual mobile/desktop product naming, saved/format version distinction, actual UI 7/6/5 compatibility downloads, original generator/data preservation and unknown-source blocker');
-    app.quit();
-  } catch (error) { console.error(error.stack || error); app.exit(1); }
+
+  } catch (error) { console.error(error.stack || error); process.exitCode = 1; }
 });

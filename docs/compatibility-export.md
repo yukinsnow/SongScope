@@ -94,7 +94,7 @@ project correctly. Verify the copy in the target version and keep the original.
 ## Validation
 
 ```bash
-xvfb-run -a node_modules/.bin/electron --no-sandbox scripts/test-compatibility.cjs
+node scripts/test-compatibility.cjs
 ```
 
 Synthetic cases run without private sample files and exercise source/target

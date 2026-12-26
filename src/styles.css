@@ -225,6 +225,8 @@ dd { margin: 0; min-width: 0; max-width: 68%; overflow-wrap: anywhere; text-alig
   --tint: 21%;
   position: absolute; top: 6px; min-width: 3px; padding: 0; overflow: hidden;
   display: block; container-type: inline-size; border-radius: 4px; text-align: left;
+  background: var(--raised);
+  box-shadow: inset 0 0 0 1px var(--track);
   background: color-mix(in srgb, var(--tone) var(--tint), var(--canvas));
   box-shadow: inset 0 0 0 1px color-mix(in srgb, var(--tone) 55%, var(--canvas));
   color: var(--text);
@@ -236,7 +238,7 @@ dd { margin: 0; min-width: 0; max-width: 68%; overflow-wrap: anywhere; text-alig
 .audioClip { --tint: 15%; }
 .audioClip small { top: 23px; color: var(--tone); }
 .clip:hover { --tint: 26%; box-shadow: inset 0 0 0 1px var(--tone); }
-.clip.picked { --tint: 31%; z-index: 2; box-shadow: inset 0 0 0 2px var(--tone); }
+.clip.picked { --tint: 36%; z-index: 2; box-shadow: inset 0 0 0 2px var(--tone); }
 .clip:focus-visible { z-index: 2; }
 .compactTracks .lane .trackHeader { padding: 0 8px; gap: 6px; }
 .compactTracks .trackHeader div > small, .compactTracks .audioClip small { display: none; }
@@ -297,6 +299,7 @@ dd { margin: 0; min-width: 0; max-width: 68%; overflow-wrap: anywhere; text-alig
   padding: 9px 10px; border-radius: 0; text-align: left; background: var(--float); color: var(--text);
   font-size: 12px; border-bottom: 1px solid var(--seam); overflow-wrap: anywhere; outline-offset: -2px;
 }
+.channelTop small { flex: none; white-space: nowrap; }
 .channelTop:hover { background: var(--raised); }
 .channel.selected { outline: 1px solid var(--accent); outline-offset: -1px; background: var(--raised); }
 .channel.selected .channelTop { color: var(--bright); background: var(--selected); }
@@ -398,6 +401,8 @@ dd { margin: 0; min-width: 0; max-width: 68%; overflow-wrap: anywhere; text-alig
 .rackTitleBar button { flex: none; width: 36px; padding: 0; line-height: 36px; font-size: 21px; }
 .rackControls { flex-wrap: wrap; gap: 7px; border-top: 1px solid var(--rule); padding-top: 12px; }
 .rackControls strong { flex: auto; color: var(--bright); font-size: 12px; font-weight: 600; }
+.rackControls button { color: var(--bright); background: var(--wash); }
+.rackControls button:hover { background: var(--hover); }
 .rackControls select, .rackControls button, .morePrograms { font-size: 12px; max-width: 100%; min-height: 34px; padding: 7px 10px; }
 .rackHint, .rackFoot { color: var(--secondary); font-size: 12px; line-height: 1.6; margin: 0; overflow-wrap: anywhere; }
 .rackFoot { font-size: 11px; color: var(--muted); }
@@ -405,7 +410,7 @@ dd { margin: 0; min-width: 0; max-width: 68%; overflow-wrap: anywhere; text-alig
   display: flex; flex-direction: column; gap: 8px; min-height: 74px; overflow-y: auto; overscroll-behavior: contain;
   padding: 1px 3px 1px 0; margin: 0; list-style: none;
 }
-.rackSlot { padding: 12px; border: 1px solid var(--divider); border-left: 3px solid var(--edge); background: var(--canvas); border-radius: var(--radius); }
+.rackSlot { padding: 12px; border: 1px solid var(--rule); border-left: 3px solid var(--edge); background: var(--canvas); border-radius: var(--radius); }
 .rackSlot.rackMatched { background: var(--selected); border-left-color: var(--accent); }
 .rackSlotHead { flex-wrap: wrap; row-gap: 4px; font-size: 12px; color: var(--secondary); }
 .rackSlotHead b { font-weight: 600; color: var(--text); }
@@ -518,12 +523,20 @@ dd { margin: 0; min-width: 0; max-width: 68%; overflow-wrap: anywhere; text-alig
   .exportBar > span { grid-column: 1 / -1; }
   .exportBar button { line-height: 1.3; height: 100%; }
 }
-@media (max-width: 365px) {
-  .toolbar button { padding-inline: 6px; }
-  .utilityButtons button:last-child .uiIcon { display: none; }
+@media (max-width: 389px) {
+  .utilityButtons button:last-child .uiIcon, .toolbar > button .uiIcon { display: none; }
+  .toolbar > button { min-width: 32px; }
+  .toolbar button { padding-inline: 5px; }
+  .midiInspector { height: min(390px, 50dvh); }
   .switch { gap: 0; }
   .pianoControls { font-size: 10px; gap: 2px 6px; }
   .pianoControls input { width: 44px; }
+}
+@media (max-width: 340px) {
+  .toolbar .midiLabel { display: none; }
+  .toolbar .utilityButtons button:last-child { min-width: 32px; }
+  .toolbar { gap: 3px; }
+  .toolbar .switch button { padding-inline: 4px; }
 }
 @media (max-height: 510px) {
   .rackBody { max-height: none; padding: 12px; gap: 7px; }
