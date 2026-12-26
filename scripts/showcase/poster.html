@@ -1,0 +1,124 @@
+<!doctype html>
+<meta charset="utf-8">
+<title>SongScope · Pocket guide</title>
+<style>
+* { box-sizing:border-box; margin:0 }
+body { position:relative; overflow:hidden; width:100vw; height:100vh; background:var(--paper); color:var(--ink); font:500 42px/1.4 'Inter Display','Noto Sans CJK SC',sans-serif }
+img { display:block; width:100% }
+.copy { position:absolute; left:84px; right:84px; top:76px }
+h1 { letter-spacing:-.032em; font-size:var(--title); line-height:1.09; font-weight:800 }
+h1 span { display:block; white-space:nowrap; width:max-content }
+:lang(zh) h1 { letter-spacing:-.018em; line-height:1.17; font-weight:900 }
+p { line-height:1.42; font-size:42px; margin-top:29px; font-weight:500; opacity:.88; white-space:nowrap; width:max-content }
+.below .copy { top:auto; bottom:88px }
+.device { position:absolute; border:15px solid #10141b; overflow:hidden; background:#191c21; border-radius:108px; left:50%; transform:translateX(-50%); width:var(--device) }
+.screen { overflow:hidden; position:relative }
+.cap { position:relative; height:74px; background:var(--cap,#1b1d20) }
+.cap:before { content:''; position:absolute; width:27%; height:32px; background:#06080b; border-radius:100px; top:23px; left:36.5% }
+.heel { height:54px; background:#1b1d20; display:grid; place-items:center }
+.heel:before { content:''; width:31%; height:10px; background:#e6e8ea; border-radius:15px }
+.kontakt { position:absolute; left:50%; transform:translateX(-50%); border:12px solid #181c27; border-radius:28px; overflow:hidden; background:#181c27 }
+.kontakt img { border-radius:14px }
+.sticker { position:absolute; width:175px; right:46px; transform:rotate(10deg); border-radius:24%; overflow:hidden; background:#111423; box-shadow:0 12px 24px #17306029 }
+.sticker img { border-radius:23% }
+.below .device { top:0; border-top:none; border-radius:0 0 96px 96px }
+.square .copy { left:86px; right:86px; top:67px }
+.square.below .copy { top:auto; bottom:74px }
+.square h1 { line-height:1.12 }
+.square .tag { position:absolute; right:78px; top:78px; font-size:29px; font-weight:650; letter-spacing:.035em }
+.square.below .tag { top:auto; bottom:86px }
+.square p { margin-top:26px; font-size:40px }
+.square .device { border-width:14px; border-radius:88px }
+.square.below .device { border-radius:0 0 88px 88px }
+.square .cap { height:62px }
+.square .cap:before { top:20px; height:26px }
+.square .heel { height:41px }
+.square .sticker { right:164px; width:170px }
+.landscape { background:#111721; color:#f5f8fc }
+.landscape .intro { position:absolute; left:5.2%; top:47%; transform:translateY(-50%); width:45%; background:#111721 }
+.signature { background:#111721; isolation:isolate }
+.signature { width:63%; aspect-ratio:2.13; overflow:hidden; margin:0 0 6.5% -2% }
+.signature img { transform:translateY(-27%); mix-blend-mode:lighten }
+.landscape h1 { line-height:1.2; letter-spacing:-.035em; font-size:6.6vw }
+.landscape h1 span:last-child { color:#85dafa }
+.landscape p { color:#d3e1eb; font-size:2.75vw; margin-top:6% }
+.landscape .monitor { position:absolute; left:52%; top:50%; transform:translateY(-50%); width:60%; border:0.6vw solid #364554; border-radius:2vw; overflow:hidden; background:#25282c }
+.landscape.compact .monitor { width:65% }
+.landscape.compact .intro { top:48.5% }
+.landscape.compact .signature { width:78% }
+</style>
+<body>
+<script>
+const q=new URLSearchParams(location.search), lang=q.get('lang'),zh=lang==='zh',index=Number(q.get('n')),format=q.get('format');
+const sq=format==='square',wide=format==='wide',pick=(a,b)=>zh?a:b;
+document.documentElement.lang=lang;
+// Frame coordinates refer to the CSS pixels of each unmodified source capture.
+const pages=[
+  {paper:'#94dcfa',ink:'#102845',size:[139,151],
+    title:['手机也能看|Studio One 工程','Your .song files,|on your phone'],
+    text:['用 SongScope 看 .song，不用装插件。','Open Studio One projects in SongScope. No plug-ins needed.'],
+    shot:'cover',width:414,from:0,end:sq?428:492,top:571},
+  {paper:'#19243b',ink:'#f8f5ef',size:[137,152],
+    title:['轻弹还是重弹？|点一下就知道','How hard was|that key struck?'],
+    text:['F2 钢琴窗里，这个 A4 的力度是 89。','Select a note in F2. This A4 has a velocity of 89.'],
+    shot:'roll',from:444,end:821,width:390},
+  {paper:'#c9caf9',ink:'#202547',size:[140,146],
+    title:['这首歌|一共多少轨？','How many tracks|are in this song?'],
+    text:['示例里有 15 轨，速度 136 BPM，拍号 4/4。','This example has 15 tracks at 136 BPM in 4/4.'],
+    shot:'overview',top:566,from:122,end:504,width:414,cap:'#202225'},
+  {paper:'#ffd4a9',ink:'#352135',size:[136,153],
+    title:['这条贝斯|用了什么插件？','What’s on|that bass track?'],
+    text:['按 F3，看乐器、已识别的预设和效果链。','Open F3 for instruments, saved presets and effects.'],
+    shot:'mixer',from:237,end:pick(541,535),width:342},
+  {paper:'#ffedef',ink:'#392035',size:[138,149],
+    title:['一个 Kontakt|装了哪些音色？','What’s loaded|in Kontakt?'],
+    text:['按通道筛选，看看哪些音色匹配这条弦乐轨。','Filter the saved slots by channel for the strings track.'],
+    shot:'rack',top:551},
+  {paper:'#a8e5cd',ink:'#11372f',size:[137,148],
+    title:['只要这两段？|选中导出 MIDI','Just two clips?|Export the MIDI.'],
+    text:['多选片段导出，保留它们在编排里的位置。','Export both clips at their original positions.'],
+    shot:'export',from:pick(279,277),end:750,width:414}
+];
+const p=pages[index-1];
+const image=name=>`../../logs/showcase/shots/${lang}-${name}.png`;
+const logo='../../public/brand/songscope-client-icon.png';
+const lines=text=>text.split('|').map(line=>`<span>${line}</span>`).join('');
+const below=index%2===0;
+if(wide){
+  document.body.className='landscape'+(innerWidth/innerHeight<1.5?' compact':'');
+  document.body.innerHTML=`<div class="intro"><div class="signature"><img src="${logo}"></div>
+    <h1>${lines('Studio One 工程|手机也能看')}</h1><p>查插件 · 看音符 · 导出 MIDI</p></div>
+    <div class="monitor"><img src="${image('wide')}"></div>`;
+}else{
+  document.body.className=(below?'below ':'')+(sq?'square':'portrait');
+  const title=p.title[zh?0:1];
+  const size=sq?[129,127,126,125,126,126][index-1]:p.size[zh?0:1];
+  const top=below?0:(sq?492:p.top), frameH=below?(sq?916:1080):innerHeight-top;
+  const border=sq?14:15, trim=below?(sq?41:54):(sq?62:74);
+  const screenH=frameH-border-trim;
+  const scale=index===5?1:screenH/(p.end-p.from);
+  const w=index===5?(sq?961:1104):p.width*scale+border*2;
+  document.body.style.cssText=`--paper:${p.paper};--ink:${p.ink};--title:${size}px;--device:${w}px;--cap:${p.cap||'#1b1d20'}`;
+  const frame=index===5?`<div class="kontakt" style="top:${top}px;width:${w}px"><img src="${image(p.shot)}"></div>`:
+    `<div class="device" style="top:${below?0:top}px">
+      ${below?'':'<div class="cap"></div>'}
+      <div class="screen" style="height:${screenH}px"><img src="${image(p.shot)}" style="margin-top:${-p.from*scale}px"></div>
+      ${below?'<div class="heel"></div>':''}</div>`;
+  document.body.innerHTML=frame+`<section class="copy"><h1>${lines(title)}</h1><p>${p.text[zh?0:1]}</p></section>`+
+    (index===1?`<div class="sticker" style="top:${top-98}px"><img src="../../public/icon-512.png"></div>`:'')+
+    (sq?`<div class="tag">SongScope&nbsp; / &nbsp;0${index}</div>`:'');
+}
+window.ready=(async()=>{
+  await Promise.all([document.fonts.ready,...Array.from(document.images,i=>i.decode())]);
+  const title=document.querySelector('h1'), sub=document.querySelector('p');
+  function fit(node,measure,max){
+    let size=parseFloat(getComputedStyle(node).fontSize);
+    while(measure()>max&&size>20)node.style.fontSize=`${--size}px`;
+  }
+  fit(title,()=>Math.max(...[...title.children].map(e=>e.offsetWidth)),title.offsetWidth-(sq?276:0));
+  fit(sub,()=>sub.offsetWidth,sub.parentElement.clientWidth-(sq&&below?295:index===1&&!wide?152:0));
+  const bounds=s=>{const r=document.querySelector(s)?.getBoundingClientRect();return r?[r.x,r.y,r.right,r.bottom].map(Math.round):null};
+  return {caption:bounds('p'),header:bounds('h1'),frame:bounds('.device,.kontakt,.monitor'),tag:bounds('.tag'),
+    type:[title,sub].map(e=>parseFloat(getComputedStyle(e).fontSize))};
+})();
+</script>

@@ -2,13 +2,27 @@
 
 **简体中文** | [English](README.en.md)
 
-**打开 Studio One / Fender Studio Pro 工程，直观查看歌曲结构、轨道、插件与 MIDI。**
+**不用启动 DAW，也能查看 `.song` 工程。** 查贝斯轨用了哪些插件，点开音符看力度，或选几段导出 MIDI。工程在本机解析，不上传。
 
-SongScope 是一个只读歌曲浏览器：不需要安装工程里的 VST 插件，也能查看工程结构、音符片段和插件名称。支持 Windows / macOS / Linux 桌面构建，以及手机与平板上的浏览器 / PWA。
+[打开网页版](https://songscope.response.run/) · [桌面版下载](https://github.com/yukinsnow/SongScope/releases) · [中英文介绍图](docs/images/)
 
-> 项目采用 MIT 许可证开源，GitHub 仓库与 Release 已公开。网页版可通过链接访问，使用者打开的工程文件仅在本地解析，不会上传到服务器。
+<p align="center">
+<a href="docs/images/zh-1-cover.png"><img src="docs/images/zh-1-cover.png" width="32%" alt="用手机查看 Studio One 的 .song 工程编排"></a>
+<a href="docs/images/zh-2-piano.png"><img src="docs/images/zh-2-piano.png" width="32%" alt="F2 钢琴窗：A4、MIDI 69、力度 89"></a>
+<a href="docs/images/zh-3-overview.png"><img src="docs/images/zh-3-overview.png" width="32%" alt="示例工程：15 轨、136 BPM、4/4 拍"></a>
+</p>
+
+<p align="center">
+<a href="docs/images/zh-4-mixer.png"><img src="docs/images/zh-4-mixer.png" width="32%" alt="F3 通道：乐器、预设和插入效果链"></a>
+<a href="docs/images/zh-5-kontakt.png"><img src="docs/images/zh-5-kontakt.png" width="32%" alt="Kontakt 按弦乐轨筛选槽位，包含 Omni"></a>
+<a href="docs/images/zh-6-export.png"><img src="docs/images/zh-6-export.png" width="32%" alt="将两个选中片段按原位置导出为 MIDI"></a>
+</p>
+
+点图可放大。没有工程文件？点首页的 **示例工程** 就能试用。示例只供浏览，导出请打开自己的工程。图中使用内置示例和合成工程；Kontakt 槽位匹配来自保存的路由信息，不代表实际发声。
 
 ## 语言、隐私与免责
+
+SongScope 是采用 MIT 许可证的开源只读工程查看器。桌面版面向 Windows、macOS 和 Linux，也可在手机、平板及电脑浏览器中使用。
 
 界面按系统 / 浏览器首选语言自动选择：中文环境显示中文，其他环境显示英文。工程名称、音轨名称、预设及素材路径不会被翻译。
 
@@ -20,7 +34,7 @@ SongScope 是一个只读歌曲浏览器：不需要安装工程里的 VST 插�
 
 - 应用：<https://songscope.response.run>
 - 简约图标候选：<https://songscope.response.run/icons.html>
-- 桌面下载：本仓库的 [Releases](../../releases)，需要具有仓库访问权限。
+- 桌面下载：[GitHub Releases](https://github.com/yukinsnow/SongScope/releases)，支持的平台和版本以各次发布的附件为准。
 
 ## 功能
 

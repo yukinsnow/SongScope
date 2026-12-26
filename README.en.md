@@ -2,11 +2,27 @@
 
 [简体中文](README.md) | **English**
 
-Explore Studio One / Fender Studio Pro projects, tracks, MIDI, plugins and saved instrument presets without installing those plugins. Available on Windows, macOS, Linux and browser/PWA on mobile and desktop.
+**See what’s in a `.song` file without launching your DAW.** Check a track’s plug-ins, inspect individual notes or export MIDI from your own project. Files stay on your device.
 
-**Web app:** https://songscope.response.run · **Downloads:** [Releases](../../releases).
+[Open SongScope in your browser](https://songscope.response.run/) · [Desktop releases](https://github.com/yukinsnow/SongScope/releases) · [English and Chinese posters](docs/images/)
+
+<p align="center">
+<a href="docs/images/en-1-cover.png"><img src="docs/images/en-1-cover.png" width="32%" alt="A Studio One .song arrangement in SongScope on a phone"></a>
+<a href="docs/images/en-2-piano.png"><img src="docs/images/en-2-piano.png" width="32%" alt="F2 piano roll: A4, MIDI 69, velocity 89"></a>
+<a href="docs/images/en-3-overview.png"><img src="docs/images/en-3-overview.png" width="32%" alt="Example project: 15 tracks, 136 BPM and a 4/4 meter"></a>
+</p>
+
+<p align="center">
+<a href="docs/images/en-4-mixer.png"><img src="docs/images/en-4-mixer.png" width="32%" alt="F3 channel strips with instruments, presets and insert effects"></a>
+<a href="docs/images/en-5-kontakt.png"><img src="docs/images/en-5-kontakt.png" width="32%" alt="Kontakt slots matching the strings track, including Omni"></a>
+<a href="docs/images/en-6-export.png"><img src="docs/images/en-6-export.png" width="32%" alt="Export two selected clips to MIDI, keeping their original positions"></a>
+</p>
+
+Click any image to enlarge it. Choose **Example project** to look around without a file. The example is read-only; export requires your own project. The images use the bundled example and synthetic projects. Kontakt matches are inferred from saved routing, not verified playback.
 
 ## Privacy & disclaimer
+
+SongScope is an open-source, read-only viewer for Windows, macOS and Linux, also available as a web app on phones, tablets and computers. The source is licensed under MIT.
 
 Projects you open and their data are processed offline on your device. They are **never uploaded in any form**. SongScope does not collect project contents or media paths, run plugins, or access referenced external audio. Initial website visits and app updates download application assets; offline availability depends on the browser retaining its cache. Open projects are not automatically saved to browser storage.
 
