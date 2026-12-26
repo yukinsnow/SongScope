@@ -385,6 +385,8 @@ dd { margin: 0; min-width: 0; max-width: 68%; overflow-wrap: anywhere; text-alig
   background: var(--float); color: var(--text); box-shadow: var(--shadow);
 }
 .shortcutHelp::backdrop, .rackDialog::backdrop { background: var(--veil); }
+/* WebKitGTK can paint overlay scrollbars from the inert mixer above a modal. */
+.app:has(dialog[open]) :is(.channelScroll, .channel) { overflow: hidden; }
 .shortcutHelp { width: 488px; padding: 22px; }
 .shortcutHelp h2 { font-size: 19px; margin: 0; }
 .shortcutHelp p { font-size: 12px; line-height: 1.7; color: var(--secondary); }

@@ -73,7 +73,11 @@ async function test(locale, width, bytes) {
   await overflow(); await close(); await show();
   assert.equal(await run(`channel('Piano A').textContent.includes('Viola')`), false);
   assert.equal(await run(`channel('Empty').textContent.includes('${zh?'未加载音源':'No instrument loaded'}')`),true);
+  const mixerOverflow = () => run(`[getComputedStyle(channel('Piano A')).overflowY,
+    getComputedStyle(document.querySelector('.channelScroll')).overflowX]`);
+  assert.deepEqual(await mixerOverflow(), ['auto', 'auto']);
   await open('Piano A');
+  assert.deepEqual(await mixerOverflow(), ['hidden', 'hidden'], 'background scrollbars stay behind the modal');
   assert.equal(await run("document.querySelectorAll('.rackSlot').length"),2);
   await run("press('F3')"); assert.equal(await run("!!document.querySelector('.channel')"),true);
   assert.match(await run("document.querySelector('.rackList').innerText"),/-6\.0 dB/);
@@ -84,7 +88,9 @@ async function test(locale, width, bytes) {
   assert.equal(await run("document.querySelectorAll('.rackMatched').length"),2); await overflow();
   await sleep(130);fs.mkdirSync(path.join(root, 'logs'), { recursive: true });
   fs.writeFileSync(path.join(root, `logs/kontakt-rack-${locale}-${width}.png`),await win.screenshot());
-  await close(); await open('No channel');
+  await close();
+  assert.deepEqual(await mixerOverflow(), ['auto', 'auto'], 'closing restores mixer scrolling');
+  await open('No channel');
   assert.equal(await run("document.querySelectorAll('.rackMatched').length"),0);
   await run("setMidi('18')"); await wait(win, "document.querySelectorAll('.rackMatched').length===2");
   assert.doesNotMatch(await run("document.querySelector('.rackList').innerText"), /Concert Piano/);
